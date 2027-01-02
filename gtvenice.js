@@ -12,7 +12,7 @@ import { caseAtlante, coppiCanvas, CASA_STILE, CASA_BAY, CASA_FL, CASA_PAL, CASA
 import { YA, yFloor, yBlocked, yacSalto, yWall, yLevel, yDentro } from "./yacht.js?v=2";
 import { PS, personeLoad, personaMake, personaPose, gondoliereGeo, motociclistaGeo, pilotaGeo, pagliettaGeo } from "./persone.js?v=11";
 import { prepara as x3Prepara } from "./barche3d.js?v=1";
-import { negozio } from "./negozio.js?v=13";
+import { negozio } from "./negozio.js?v=15";
 import { copie } from "./copie.js?v=2";
 import { cammino } from "./posizione.js?v=1";
 import { FILM, pausa as cinePausa } from "./cinema.js?v=1";
@@ -200,7 +200,7 @@ const UI_CSS = `
   .shBuy{border:0;border-radius:99px;background:#ffd54a;color:#111;font:italic 900 13px system-ui;padding:9px 12px;white-space:nowrap}
   .shBuy:disabled{opacity:.35}
   .shCol{display:flex;gap:6px;margin-top:6px}.shCol i{width:20px;height:20px;border-radius:50%;border:3px solid;display:block}.shCol i.on{outline:2px solid #fff}
-  #lvl{font:italic 900 10px/1 system-ui;margin-left:4px;padding:3px 6px;border-radius:99px;background:#111;color:#ffc400;letter-spacing:.04em}
+  #lvl{font:italic 900 10px/1 system-ui;margin-left:4px;padding:3px 6px;border-radius:99px;background:#111;color:#ffc400;letter-spacing:.04em;position:relative;pointer-events:auto;cursor:pointer} #lvl::after{content:"";position:absolute;inset:-12px -10px}
   #bGun{border-color:var(--lv,#fff)!important} #bGun span small{display:block;font:700 10px/1.2 system-ui;font-style:normal;color:var(--lv,#fff);letter-spacing:0;text-transform:none;margin-top:2px}
   .lvs{display:flex;gap:6px;margin-top:6px} .lvs button{width:30px;height:26px;border-radius:7px;border:2px solid var(--c);background:none;color:var(--c);font:800 12px/1 system-ui;padding:0} .lvs button.on{background:var(--c);color:#101318} .lvs button:disabled{opacity:.25}
   #pesC{position:absolute;left:50%;top:calc(70px + var(--safe-t));transform:translateX(-50%);width:250px;background:rgba(14,18,24,.94);border-radius:14px;overflow:hidden;color:#fff;text-align:center;font:700 15px/1.3 system-ui;padding-bottom:8px;pointer-events:none} #pesC img{width:100%;height:120px;object-fit:contain;background:#fff;display:block;margin-bottom:6px} #pesC small{display:block;font:500 12px/1.35 system-ui;opacity:.85} #pesC i{display:block;font:400 8.5px/1.3 system-ui;opacity:.6;margin-top:3px}
@@ -1202,7 +1202,7 @@ function carDrive(C, dt, ix, iy){ if (C.bici) return biciDrive(C, dt, ix, iy);
   if (Math.abs(C.v) > 3){ const k = gmM(C.lat); for (const n of NPC.peds){ if (!n.placed || !n.alive) continue; if (Math.hypot((n.lat - C.lat) * k.y, (n.lng - C.lng) * k.x) < C.L * .5){ try{ npcDamage(n, 100); }catch(e){} } } }
   S.lat = C.lat; S.lng = C.lng; S.hdg = C.h; S.v = 0; S.fl = C.z || 0;
 }
-function carEnter(C){ const ruba = C.pk && !C.usata; if (ruba){ PKV.via.add(C.pk); PKV.re.delete(C.pk); } S.car = C; C.usata = true; S.fl = C.z || 0; S.v = 0; S.y = S.vy = 0; S.swim = false; S.hdg = S.yaw = C.h; man.visible = !!C.bici; if (C.bici){ biciViva(C, true); if (SK.on) try{ skSet(false); }catch(e){} } if (S.cam){ S.cam.lat = C.lat; S.cam.lng = C.lng; }
+function carEnter(C){ if (C.t === 4 && !NOST && !ONB && INV.lv < lvSblocca() && !AUTO.l.some(a => a.id === C.id)){ hint("Livello " + lvSblocca(), 2400); return; } const ruba = C.pk && !C.usata; if (ruba){ PKV.via.add(C.pk); PKV.re.delete(C.pk); } S.car = C; C.usata = true; S.fl = C.z || 0; S.v = 0; S.y = S.vy = 0; S.swim = false; S.hdg = S.yaw = C.h; man.visible = !!C.bici; if (C.bici){ biciViva(C, true); if (SK.on) try{ skSet(false); }catch(e){} } if (S.cam){ S.cam.lat = C.lat; S.cam.lng = C.lng; }
   document.documentElement.classList.add("gtvCar"); if (C.bici){ if (!BICI.det){ BICI.det = 1; hint("Vai!", 2600); } boardShown = null; boardTick(); return; } try{ SND.start(C).catch(() => {}); }catch(e){} hint(ruba ? "Rubata!" : "Vai!", 3200); boardShown = null; boardTick(); }
 function carExit(){ const C = S.car; if (!C || Math.abs(C.v) > 2) return; try{ SND.stop(); }catch(e){} S.car = null; C.v = 0; C.thr = 0; C.steer = 0; man.visible = true; if (C.bici){ biciSuono(null); biciViva(C, false); C.inner.rotation.set(0, 0, 0); man.position.x = man.position.z = 0; model.rotation.z = 0; }
   let to = null; for (const side of [-90, 90]) for (const r of [C.Bw / 2 + .8, C.Bw / 2 + 1.6]){ const q = gmOff(C, (C.h + side + 360) % 360, r); if (!to && bits(q) !== null && !blockedAt(q, C.z || 0) && !inWater(q) && !((C.z || 0) > .3 && !(floorAt(q, C.z) > C.z - .7))) to = q; }
@@ -1220,7 +1220,7 @@ function garIn(p, m = 0){ if (!garOn() || Math.abs(p.lat - GAR.A.lat) > .0014 ||
 const autoScrivi = () => store.set("ln_gtv_auto", { l: AUTO.l });
 function garSalva(C){ if (!garIn(C)) return false; const k = Math.round((C.z || 0) / GAR.H), dove = k >= GAR.N ? "sul tetto" : k ? "al piano " + k : "al piano terra"; let a = AUTO.l.find(x => x.id === C.id);
   if (!a){ if (AUTO.l.length >= AUTO.MAX){ hint("Garage pieno", 3600); return true; } a = { id: C.id = "a" + Date.now().toString(36) + Math.floor(Math.random() * 1e3), t: C.t, c: C.c }; AUTO.l.push(a); }
-  Object.assign(a, { lat: C.lat, lng: C.lng, h: Math.round(C.h), z: C.z || 0 }); autoScrivi(); hint("Salvata", 2800); return true; }
+  Object.assign(a, { lat: C.lat, lng: C.lng, h: Math.round(C.h), z: C.z || 0 }); autoScrivi(); hint("Salvata", 2800); lvFatto("garage"); return true; }
 // quota della macchina sulle rampe, col muso che sale
 function garQuota(C, dt){ if (!garIn(C)){ C.z = 0; C.pend = 0; return; } const at = d => { const q = GAR.UV(d ? gmOff(C, C.h, d) : C); let b = null; for (const h of GAR.quote(q.u, q.v)) if (Math.abs(h - C.z) < .8 && (b === null || Math.abs(h - C.z) < Math.abs(b - C.z))) b = h; return b; };
   const z = at(0); if (z !== null) C.z = z; const a = at(C.wb / 2), b = at(-C.wb / 2); C.pend = a !== null && b !== null ? Math.atan2(a - b, C.wb) : 0; }
@@ -1340,7 +1340,7 @@ function taxiTick(dt, now){
     if (navigator.vibrate) try{ navigator.vibrate([10, 30, 10]); }catch(e){}
   } else if (TAXI.st === "ride" && d < 16 && slow){
     const pay = Math.round(50 + 110 * Math.max(0, Math.min(1, (TAXI.km - 300) / 2300)));
-    addSchei(pay); hint("+" + pay + " schei", 3200);
+    addSchei(pay); hint("+" + pay + " schei", 3200); lvPiu("taxi");
     taxiCancel(); S.wp = null; store.set("ln_gtv_wp", null); try{ radarWp(); }catch(e){} TAXI.next = now + 5000;
   }
 }
@@ -1360,7 +1360,7 @@ function boatCrash(B, o, rel){
   // vince lo scafo più pesante (il motore non conta); stesso peso = nessuno affonda
   const kp = Math.round(scafoKg(B)), ko = Math.round(scafoKg(o));
   if (kp === ko){ hint("Pari", 2600); if (navigator.vibrate) try{ navigator.vibrate(60); }catch(e){} return; }
-  if (ko < kp){ affondaUrto(B, o); o.sink = { t0: performance.now() }; o.v = 0; lootMetti(o);
+  if (ko < kp){ affondaUrto(B, o); o.sink = { t0: performance.now() }; o.v = 0; lootMetti(o); lvPol(o);
     hint("Affondata!", 3200); }
   else { B.sink = { t0: performance.now() };   // affondando non si perdono più schei (richiesta di Pietro)
     hint("Affondato!", 3800); setTimeout(() => { try{ sinkMine(B); }catch(e){} }, 2000); }
@@ -1372,7 +1372,7 @@ function schianto(B, o, app){ if (!o || B !== S.boat || BR.on || o.on || B.sink 
   const kb = Math.round(scafoKg(B)), ko = Math.round(scafoKg(o));
   if (NPC.boats.includes(o)){ if (!!B.gond !== !!o.gond) gondCrash(B, o); else if (kb !== ko) boatCrash(B, o, app); }
   else if (o.cop){ if (kb !== ko) polUrto(o, B, performance.now()); }
-  else if (boats.includes(o) && !B.gond && (o.gond || ko < kb) && !o.hullId && !o.mis){ affondaUrto(B, o); o.sink = { t0: performance.now() }; o.v = 0; o.thr = 0; hint("Affondata!", 1800); if (navigator.vibrate) try{ navigator.vibrate([80, 40, 120]); }catch(e){} }
+  else if (boats.includes(o) && !B.gond && (o.gond || ko < kb) && !o.hullId && !o.mis){ affondaUrto(B, o); o.sink = { t0: performance.now() }; o.v = 0; o.thr = 0; lvPol(o); hint("Affondata!", 1800); if (navigator.vibrate) try{ navigator.vibrate([80, 40, 120]); }catch(e){} }
   return !!(B.sink || o.sink); }
 // barche affondate: vanno giù e spariscono il doppio più in fretta di prima (richiesta di Pietro): SINK_V moltiplica il tempo dall'affondamento
 const SINK_V = 2;
@@ -1475,7 +1475,7 @@ function boatSpecs(B, hp, kg){ const D = B.dv, kgAll = D.kg - (B.engKg || 0) + k
   const vmax = driveC(B, hp) * Math.sqrt(hp / kgAll) / 3.6, acc = 1.3 * (.8 + 12 * hp / kgAll); let v = 0, t = 0; const tgt = Math.min(40 / 3.6, vmax * .98);
   while (v < tgt && t < 60){ v += acc * Math.max(.3, 1 - v / vmax) * .05; t += .05; }
   return { vmax: vmax * 3.6, t40: vmax * 3.6 < 40 ? null : t, kg: Math.round(kgAll) }; }
-function shopOpen(sh){
+function shopOpen(sh){ LV_S = lvSconto();
   const B = myBoat(); if (B) fuelInit(B);
   const box = $("#shop"), body = $("#shopB"); $("#shopT").textContent = sh.name; $("#shopS").textContent = sh.sub + " · Parli con " + sh.who.split(",")[0];
   let tab = sh.sell[0];
@@ -1492,16 +1492,16 @@ function shopOpen(sh){
         LIST.map((m, i) => { const s = B ? boatSpecs(B, m.hp, m.kg) : null, hd = SEL && m.fam !== fam0 ? `<h4 class="shH">${(fam0 = m.fam).toUpperCase()}</h4>` : "";
           return hd + `<div class="shRow"><div class="shN"><b>${m.name}</b><small>${m.hp} CV · ${m.kg} kg · ${m.n > 1 ? "2 × " : ""}${m.snd.cyl} cil. · ${m.snd.t} tempi</small></div>
           <div class="shSp">${s ? `<span>0-40 km/h <b>${s.t40 ? s.t40.toFixed(1) + " s" : "—"}</b></span><span>max <b>${Math.round(s.vmax)} km/h</b></span>` : ""}</div>
-          <button class="shBuy" data-i="${i}" ${inb || S.schei < m.price ? "disabled" : ""}>${m.price} schei</button></div>`; }).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = LIST[+b.dataset.i]; if (S.schei < m.price) return; if (S.boat){ hint("Scendi", 2400); return; } addSchei(-m.price); buyEngine(Object.assign({ brand: SEL ? "Selva Marine" : "Mercury / Mariner" }, m)); hint("Montato", 3600); paint(); });
+          <button class="shBuy" data-i="${i}" ${inb || S.schei < scu(m.price) ? "disabled" : ""}>${scu(m.price)} schei</button></div>`; }).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = LIST[+b.dataset.i]; if (S.schei < scu(m.price)) return; if (S.boat){ hint("Scendi", 2400); return; } addSchei(-scu(m.price)); buyEngine(Object.assign({ brand: SEL ? "Selva Marine" : "Mercury / Mariner" }, m)); hint("Montato", 3600); paint(); });
     } else if (tab === "lift"){
       const LB = B && canLift(B) ? B : null, cur = LB ? liftOf(LB) : null;
       body.innerHTML = mine + `<p class="shNote shInfo"><b>Alza il motore in planata: fino al 10% più veloce</b>Solo per i fuoribordo. Troppo alto rallenta.</p>` +
         (LB ? (cur ? `<p class="shNote">Sulla ${esc2(LB.name || "barca")} c'è già il ${esc2(cur.name)}: quello nuovo lo sostituisce e il vecchio torna in magazzino.</p>` : "") : `<p class="shNote">${B ? "La tua barca ha l'entrobordo o l'entrofuoribordo: il lift va in magazzino, lo monti poi su un fuoribordo." : "Nessuna barca: il lift va in magazzino."}</p>`) +
         BIA_LIFTS.map((m, i) => { const fit = LB && LB.dv.hp <= m.hpMax, s0 = fit ? Math.round(driveC(LB) * Math.sqrt(LB.dv.hp / (LB.kgNow || LB.dv.kg)) * 1.1) : 0;
           return `<div class="shRow"><div class="shN"><b>${esc2(m.name)}</b><small>fuoribordo fino a ${m.hpMax} CV · ${m.kg} kg${LB ? fit ? " · sulla tua barca max ~" + s0 + " km/h" : " · troppo piccolo per i " + LB.dv.hp + " CV della tua barca" : ""}</small></div>
-          <button class="shBuy" data-i="${i}" ${S.schei < m.price ? "disabled" : ""}>${m.price} schei</button></div>`; }).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = BIA_LIFTS[+b.dataset.i]; if (S.schei < m.price) return; addSchei(-m.price);
+          <button class="shBuy" data-i="${i}" ${S.schei < scu(m.price) ? "disabled" : ""}>${scu(m.price)} schei</button></div>`; }).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = BIA_LIFTS[+b.dataset.i]; if (S.schei < scu(m.price)) return; addSchei(-scu(m.price));
         const L = { id: invId(), name: m.name, hpMax: m.hpMax, kg: m.kg, on: null }; INV.lifts.push(L); invSave();
         if (LB && liftFits(L, LB)){ mountLift(LB, L); hint("Montato", 2400); }
         else hint("In magazzino", 3600);
@@ -1509,50 +1509,50 @@ function shopOpen(sh){
     } else if (tab === "eliche"){
       const LB = B && canLift(B) ? B : null;
       body.innerHTML = mine + `<p class="shNote shInfo"><b>Cambia velocità massima e spunto</b>Solo per i fuoribordo. ${LB ? "Si monta subito sulla tua barca" : "Va nel magazzino"}.</p>` +
-        ELICHE.map((m, i) => `<div class="shRow"><div class="shN"><b>${m.name}</b><small>${m.d} · ${eliTxt(m)}</small></div><button class="shBuy" data-i="${i}" ${S.schei < m.price ? "disabled" : ""}>${m.price} schei</button></div>`).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = ELICHE[+b.dataset.i]; if (S.schei < m.price) return; addSchei(-m.price); const L = { id: invId(), eli: true, name: m.name, v: m.v, a: m.a, on: null }; INV.lifts.push(L); invSave(); if (LB){ mountLift(LB, L); hint("Montata", 2400); } else hint("In magazzino", 2400); paint(); });
+        ELICHE.map((m, i) => `<div class="shRow"><div class="shN"><b>${m.name}</b><small>${m.d} · ${eliTxt(m)}</small></div><button class="shBuy" data-i="${i}" ${S.schei < scu(m.price) ? "disabled" : ""}>${scu(m.price)} schei</button></div>`).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const m = ELICHE[+b.dataset.i]; if (S.schei < scu(m.price)) return; addSchei(-scu(m.price)); const L = { id: invId(), eli: true, name: m.name, v: m.v, a: m.a, on: null }; INV.lifts.push(L); invSave(); if (LB){ mountLift(LB, L); hint("Montata", 2400); } else hint("In magazzino", 2400); paint(); });
     } else if (tab === "usato"){
       const sold = INV.biaSold || [];
       body.innerHTML = `<p class="shNote shInfo"><b>Tullio Abbate Elite 25 · 7,60 × 2,50 m · Entrofuoribordo MerCruiser</b>Revisionate dal cantiere, con tanica da ${BIA_USATO[0].spec.tank0} litri. La trovi ormeggiata fuori, davanti alle vetrate.</p>` +
         BIA_USATO.map((u, i) => { const D = u.spec.drive, kg = D.kg + u.spec.fuel0 * .74 + tankKg(u.spec.tank0), v = D.C * Math.sqrt(D.hp / kg), gone = sold.includes(u.id);
           return `<div class="shRow"><div class="shN"><b>Elite 25 · ${u.anno}</b><small>${u.desc} · ${u.spec.engBrand} ${u.spec.engModel} (${u.spec.hp} CV) · ${u.ore} ore motore · ${D.kg} kg · max ~${Math.round(v)} km/h</small>
           <div class="shCol"><i style="background:${u.spec.colorHull};border-color:${u.spec.colorSeat}"></i></div></div>
-          <button class="shBuy" data-i="${i}" ${gone || S.schei < u.price ? "disabled" : ""}>${gone ? "Venduta" : u.price + " schei"}</button></div>`; }).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const u = BIA_USATO[+b.dataset.i]; if (S.schei < u.price || (INV.biaSold || []).includes(u.id)) return;
+          <button class="shBuy" data-i="${i}" ${gone || S.schei < scu(u.price) ? "disabled" : ""}>${gone ? "Venduta" : scu(u.price) + " schei"}</button></div>`; }).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const u = BIA_USATO[+b.dataset.i]; if (S.schei < scu(u.price) || (INV.biaSold || []).includes(u.id)) return;
         const nb = biaBuy(u); if (!nb){ hint("Niente posto", 2400); return; }
-        addSchei(-u.price); hint("Comprata!", 3600); shopClose(); });
+        addSchei(-scu(u.price)); hint("Comprata!", 3600); shopClose(); });
     } else if (tab === "nuove"){
       // Rondine 42, Topa Barena 68 e Maestrale 33 (barche-nuove.js): nuove, a scelta di colore, quante se ne vuole
-      const N = window.NUOVE, CH = {};
+      const N = window.NUOVE, CH = {}, chiusa = k => k === "maestrale" && INV.lv < lvSblocca();
       body.innerHTML = `<p class="shNote shInfo"><b>Barche nuove, col motore e il pieno</b>Scegli il colore. La trovi ormeggiata fuori, davanti alle vetrate.</p>` + Object.keys(N.SPEC).map(k => { const s = N.SPEC[k], D = s.drive, v = D.C * Math.sqrt(D.hp / (D.kg + s.fuel0 * .74 + tankKg(s.tank0))); CH[k] = 0;
         return `<div class="shRow"><div class="shN"><b>${s.name}</b><small>${s.loa.toFixed(2).replace(".", ",")} × ${s.beam.toFixed(2).replace(".", ",")} m · ${s.hp} CV · ${D.kg} kg · max ~${Math.round(v)} km/h</small>
           <div class="shCol">${N.COL[k].map((c, j) => `<i data-k="${k}" data-c="${j}" class="${j ? "" : "on"}" style="background:${c[0]};border-color:${c[1]}"></i>`).join("")}</div></div>
-          <button class="shBuy" data-k="${k}" ${S.schei < N.PREZZO[k] ? "disabled" : ""}>${N.PREZZO[k]} schei</button></div>`; }).join("");
+          <button class="shBuy" data-k="${k}" ${chiusa(k) || S.schei < scu(N.PREZZO[k]) ? "disabled" : ""}>${chiusa(k) ? "Livello " + lvSblocca() : scu(N.PREZZO[k]) + " schei"}</button></div>`; }).join("");
       body.querySelectorAll(".shCol i").forEach(el => el.onclick = () => { CH[el.dataset.k] = +el.dataset.c; body.querySelectorAll(`.shCol i[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === el)); });
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const k = b.dataset.k, p = N.PREZZO[k]; if (S.schei < p) return; const c = N.COL[k][CH[k]], nb = biaBuy({ spec: Object.assign({}, N.SPEC[k], { colorHull: c[0], colorStripe: c[1] }) }); if (!nb){ hint("Niente posto", 2400); return; } addSchei(-p); hint("Comprata!", 3600); shopClose(); });
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const k = b.dataset.k, p = scu(N.PREZZO[k]); if (chiusa(k) || S.schei < p) return; const c = N.COL[k][CH[k]], nb = biaBuy({ spec: Object.assign({}, N.SPEC[k], { colorHull: c[0], colorStripe: c[1] }) }); if (!nb){ hint("Niente posto", 2400); return; } addSchei(-p); hint("Comprata!", 3600); shopClose(); });
     } else if (tab === "selva_barche"){
       let line0 = "";
       body.innerHTML = `<p class="shNote">Con il motore Selva consigliato. La trovi ormeggiata davanti al cantiere. Pesi e velocità stimati.</p>` +
         SELVA_BOATS.map((s, i) => { const D = s.spec.drive, v = D.C * Math.sqrt(D.hp / (D.kg + 22 * .74 + tankKg(22))), hd = s.line !== line0 ? `<h4 class="shH">${(s.glass ? "Vetroresina · " : "Pneumatiche · ") + (line0 = s.line)}</h4>` : "";
           return hd + `<div class="shRow"><div class="shN"><b>Selva ${s.name}</b><small>${s.L.toFixed(2)} × ${s.beam.toFixed(2)} m · ${s.kg} kg · ${s.eng.name} (${s.eng.hp} CV) · max ~${Math.round(v)} km/h</small></div>
-          <button class="shBuy" data-i="${i}" ${S.schei < s.price ? "disabled" : ""}>${s.price} schei</button></div>`; }).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const s = SELVA_BOATS[+b.dataset.i]; if (S.schei < s.price) return; const nb = buyBoatAt(sh, JSON.parse(JSON.stringify(s.spec)));
-        if (!nb){ hint("Niente posto", 2400); return; } addSchei(-s.price); hint("Comprata!", 3200); shopClose(); });
+          <button class="shBuy" data-i="${i}" ${S.schei < scu(s.price) ? "disabled" : ""}>${scu(s.price)} schei</button></div>`; }).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const s = SELVA_BOATS[+b.dataset.i]; if (S.schei < scu(s.price)) return; const nb = buyBoatAt(sh, JSON.parse(JSON.stringify(s.spec)));
+        if (!nb){ hint("Niente posto", 2400); return; } addSchei(-scu(s.price)); hint("Comprata!", 3200); shopClose(); });
     } else if (tab === "barche"){
       body.innerHTML = `<p class="shNote shInfo"><b>Cofano MT 530 nuovo, con fuoribordo Yamaha</b>Scegli il colore. Lo trovi ormeggiato davanti al cantiere.</p>` +
         COFANI.map((c, i) => { const D = DRIVE["Cofano MT 530|" + c.hp], vmax = D ? D.C * Math.sqrt(c.hp / (D.kg + 22 * .74 + tankKg(22))) : 0;
           return `<div class="shRow"><div class="shN"><b>Cofano MT 530 · Yamaha ${c.eng}</b><small>${c.hp} CV · ${D ? D.kg : "?"} kg · max ~${Math.round(vmax)} km/h</small>
           <div class="shCol">${COFANO_COL.map((col, j) => `<i data-c="${j}" style="background:${col[1]};border-color:${col[2]}" title="${col[0]}"></i>`).join("")}</div></div>
-          <button class="shBuy" data-i="${i}" ${S.schei < c.price ? "disabled" : ""}>${c.price} schei</button></div>`; }).join("");
+          <button class="shBuy" data-i="${i}" ${S.schei < scu(c.price) ? "disabled" : ""}>${scu(c.price)} schei</button></div>`; }).join("");
       let col = 0; body.querySelectorAll(".shCol i").forEach(el => el.onclick = () => { col = +el.dataset.c; body.querySelectorAll(".shCol i").forEach(x => x.classList.toggle("on", +x.dataset.c === col)); });
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const c = COFANI[+b.dataset.i]; if (S.schei < c.price) return; const ok = buyCofano(sh, c, COFANO_COL[col]); if (!ok){ hint("Niente posto", 2400); return; } addSchei(-c.price); hint("Comprata!", 3200); shopClose(); });
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const c = COFANI[+b.dataset.i]; if (S.schei < scu(c.price)) return; const ok = buyCofano(sh, c, COFANO_COL[col]); if (!ok){ hint("Niente posto", 2400); return; } addSchei(-scu(c.price)); hint("Comprata!", 3200); shopClose(); });
     } else {
       body.innerHTML = mine + `<p class="shNote">Sostituisce quella di adesso ed è piena. Più è grande, più lontano vai e più pesi.</p>` +
         TANKS.map((t, i) => { const s = B ? boatSpecs(Object.assign({}, B, { fuel: t.l, tank: t.l }), B.dv.hp, B.engKg || 0) : null;
           return `<div class="shRow"><div class="shN"><b>Tanica ${t.l} litri</b><small>${(t.l * .74 + tankKg(t.l)).toFixed(1)} kg piena${B ? " · autonomia ~" + Math.round(t.l / (B.dv.hp * .3 * 4) * 60) + " min a tutto gas" : ""}</small></div>
           <div class="shSp">${s ? `<span>max <b>${Math.round(s.vmax)} km/h</b></span>` : ""}</div>
-          <button class="shBuy" data-i="${i}" ${!B || S.schei < t.p ? "disabled" : ""}>${t.p} schei</button></div>`; }).join("");
-      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const t = TANKS[+b.dataset.i]; if (!B || S.schei < t.p) return; addSchei(-t.p); B.tank = t.l; B.fuel = t.l; hint("+" + t.l + " litri", 2600); saveGame(); paint(); });
+          <button class="shBuy" data-i="${i}" ${!B || S.schei < scu(t.p) ? "disabled" : ""}>${scu(t.p)} schei</button></div>`; }).join("");
+      body.querySelectorAll(".shBuy").forEach(b => b.onclick = () => { const t = TANKS[+b.dataset.i]; if (!B || S.schei < scu(t.p)) return; addSchei(-scu(t.p)); B.tank = t.l; B.fuel = t.l; hint("+" + t.l + " litri", 2600); saveGame(); paint(); });
     }
   };
   paint(); box.style.display = "flex";
@@ -1594,14 +1594,47 @@ const homeSlot = i => gmOff(HOME.dock, HOME.cb, i * 7.5);
 function engItem(m){ const E = { id: invId(), name: m.name, brand: m.brand || "Mercury / Mariner", hp: m.hp, kg: m.kg, snd: m.snd, on: null }; if (m.inb) E.inb = true; return E; }
 function engOf(spec, drive){ const m = (spec.engModel || ""), b = spec.engBrand || "";
   return { name: m, brand: b, inb: /entro/i.test(spec.engType || ""), hp: +spec.hp || (drive || {}).hp || 0, kg: engKgOf(spec), snd: (drive || {}).snd || (SELVA_ENG.find(e => e.name === m) || MERC.find(e => e.name === m) || {}).snd }; }
-function invLevel(){ if (INV.lv < 2 && INV.hulls.length && INV.engs.length){ INV.lv = 2; invSave(); lvShow();
-  hint("Livello 2!", 6000); } }
+/* Livelli (richieste di Pietro del 02/01/2027): si parte da 1, ogni obiettivo fatto vale +1, una volta sola. Fatti = `INV.tr` { chiave: ora }, `INV.lv` = 1 + quanti.
+   Nuovo obiettivo = riga in LV + `lvFatto("chiave")` dove succede. Obiettivi a gradini = righe con la stessa serie `s` e il totale `n`: `lvConta("serie", totale)`; i conteggi stanno in `INV.ct`
+   (rapine, clienti), le specie pescate in `PES.d.sp`. Premi: schei (`lv_premio` × livello), sconto nei cantieri (`lv_sconto` % a livello, massimo 30), Saetta e Maestrale dal livello `lv_sblocca`. */
+const LV = [{ k: "banca", s: "banca", n: 1, t: "Rapina una banca", d: "Porta via il bottino" }, { k: "banca5", s: "banca", n: 5, t: "Rapina 5 banche" }, { k: "banca20", s: "banca", n: 20, t: "Rapina 20 banche" },
+  { k: "pesca1", s: "pesca", n: 1, t: "Pesca un pesce", d: "Canna ed esche: Nautica e pesca" }, ...[2, 5, 10, 15].map(n => ({ k: "pesca" + n, s: "pesca", n, t: "Pesca " + n + " specie diverse" })),
+  { k: "taxi1", s: "taxi", n: 1, t: "Porta un cliente in taxi", d: "Guida un taxi e segui la colonna" }, ...[5, 10].map(n => ({ k: "taxi" + n, s: "taxi", n, t: "Porta " + n + " clienti in taxi" })),
+  { k: "skate", t: "Uccidi qualcuno con lo skate", d: "Salto caricato e atterragli in testa" }, { k: "salto", t: "Salta da un tetto all'altro", d: "In skate, con una rampa" }, { k: "fuga", t: "Scappa dalla polizia", d: "Semina le pattuglie" },
+  { k: "polbarca", t: "Affonda una barca della polizia", d: "Vale anche la Finanza" }, { k: "ruba", t: "Ruba una barca", d: "Una di quelle in giro, col pilota" }, { k: "casa", t: "Affitta una casa popolare", d: "Vale anche comprarla" }, { k: "bella", t: "Affitta una casa bella", d: "Vale anche comprarla" },
+  { k: "motore", t: "Compra un motore", d: "Da Donà o da Selva" }, { k: "barca", t: "Compra una barca", d: "In un cantiere o allo squero" }, { k: "garage", t: "Salva una macchina", d: "Nell'Autorimessa di Piazzale Roma" },
+  { k: "tesori", t: "Trova i tesori di una chiesa", d: "Tre forzieri, ai Gesuiti o a San Marco" }, { k: "museo", t: "Completa una collezione del museo", d: "Guarda tutte le opere" }, { k: "br", t: "Vinci una Battle Royale", d: "Da solo o in squadra" }];
+const LV_V = !INV.tr && INV.lv >= 2;   // partita di prima dei livelli, già al 2
+if (!INV.tr || typeof INV.tr !== "object") INV.tr = {}; if (!INV.ct || typeof INV.ct !== "object") INV.ct = {};
+const lvQuanti = () => LV.filter(x => INV.tr[x.k]).length, lvReg = (k, d) => { const v = typeof regV === "function" ? +regV(k) : NaN; return isFinite(v) ? v : d; }, lvPremio = l => Math.round(lvReg("lv_premio", 100) * l), lvSblocca = () => lvReg("lv_sblocca", 6);
+let lvT = 0;
+function lvFatto(k, zitto){ if (INV.tr[k] || !LV.some(x => x.k === k)) return false; INV.tr[k] = Date.now(); INV.lv = 1 + lvQuanti(); invSave(); lvShow(); if (!zitto){ addSchei(lvPremio(INV.lv)); lvDice(1500); } return true; }
+function lvConta(s, n, zitto){ for (const x of LV) if (x.s === s && n >= x.n) lvFatto(x.k, zitto); }
+function lvPiu(s){ INV.ct[s] = (INV.ct[s] || 0) + 1; invSave(); lvConta(s, INV.ct[s]); }
+const lvFin = s => s === "pesca" ? (PES.d.sp || []).length : INV.ct[s] || 0, lvPol = B => { if (B !== S.boat && isPol(B)) lvFatto("polbarca"); };
+// sconto nei cantieri: fermo mentre il negozio è aperto, così si paga sempre il prezzo scritto
+let LV_S = 0; const lvSconto = () => Math.min(30, Math.max(0, lvReg("lv_sconto", 1) * (INV.lv - 1))), scu = p => Math.max(1, Math.round(p * (1 - LV_S / 100)));
+// la scritta aspetta che passi l'avviso dell'azione (e che si chiuda il negozio)
+function lvDice(ms){ clearTimeout(lvT); lvT = setTimeout(() => { if ($("#shop").style.display === "flex" || !playing) return lvDice(600); hint("Livello " + INV.lv, 2400); if (navigator.vibrate) try{ navigator.vibrate([30, 50, 30, 50, 60]); }catch(e){} }, ms); }
+function invLevel(){ if (INV.hulls.length) lvFatto("barca"); }
+// chi giocava già: quello che possiede vale subito
+function lvVecchi(){ const own = k => casTipo(k) === "b"; if (LV_V || INV.hulls.length) lvFatto("barca", 1); if (INV.engs.length > INV.hulls.filter(H => !H.gond).length) lvFatto("motore", 1);
+  if (AFF.k || AFF.own.some(k => !own(k))) lvFatto("casa", 1); if (AFF.b.k || AFF.own.some(own)) lvFatto("bella", 1);
+  const D = PES.d; if (!Array.isArray(D.sp)) D.sp = [...new Set((D.f || []).map(q => q[0]))]; lvConta("pesca", D.sp.length, 1);
+  for (const c in TES) if (TES[c].every((q, i) => (TESP[c] || [])[i])) lvFatto("tesori", 1); if (Object.values(MUS.p || {}).some(Boolean)) lvFatto("museo", 1); if (AUTO.l.length) lvFatto("garage", 1); const lv = 1 + lvQuanti(); if (INV.lv !== lv){ INV.lv = lv; invSave(); } lvShow(); }
 function lvShow(){ const el = $("#lvl"); if (el) el.textContent = "LIV " + INV.lv; }
+// di ogni serie si vede solo il prossimo gradino, col conto; i fatti in fondo
+function lvOpen(){ if (NOST || !playing) return; const fai = LV.filter(x => !INV.tr[x.k] && (!x.s || LV.find(y => y.s === x.s && !INV.tr[y.k]) === x)), ok = LV.filter(x => INV.tr[x.k]), sb = lvSblocca();
+  const riga = (x, f) => `<div class="shRow lvR"><div class="shN"><b>${x.t}</b><small>${!f && x.s && x.n > 1 ? lvFin(x.s) + " su " + x.n : x.d || "Fatto"}</small></div><button class="shBuy" disabled>${f ? "Fatto" : "+1"}</button></div>`;
+  $("#shopT").textContent = "Livello " + INV.lv; $("#shopS").textContent = lvQuanti() + " obiettivi su " + LV.length; $("#shopTabs").innerHTML = "";
+  $("#shopB").innerHTML = `<p class="shNote">${fai.length ? "Prossimo livello: +" + lvPremio(INV.lv + 1) + " schei. " : ""}Sconto nei cantieri: ${lvSconto()}%. ${INV.lv < sb ? "Saetta e Maestrale dal livello " + sb + "." : "Saetta e Maestrale sbloccati."}</p>` +
+    (fai.length ? `<h4 class="shH">DA FARE</h4>` + fai.map(x => riga(x, 0)).join("") : "") + (ok.length ? `<h4 class="shH">FATTI</h4>` + ok.map(x => riga(x, 1)).join("") : ""); $("#shop").style.display = "flex"; }
 // vecchie barche comprate (ln_gtv_owned) → magazzino nuovo, una volta sola
 function invMigrate(){ const old = store.get("ln_gtv_owned", []) || []; if (!old.length || INV.hulls.length) return;
   old.forEach(o => { try{ const dr = driveOf(o.spec), H = { id: invId(), spec: o.spec, kg: hullKgOf(o.spec, dr), drive: { C: dr.C, trim: dr.trim }, at: { lat: o.lat, lng: o.lng, h: o.h }, pier: o.pier || null, tank: 22, fuel: 22 };
     const E = engItem(engOf(o.spec, dr)); E.on = "h:" + H.id; INV.hulls.push(H); INV.engs.push(E); }catch(e){} });
-  store.set("ln_gtv_owned", []); if (INV.hulls.length && INV.engs.length) INV.lv = 2; invSave(); }
+  store.set("ln_gtv_owned", []); invSave(); }
+{ const e = $("#lvl"); if (e) e.addEventListener("click", ev => { ev.stopPropagation(); lvOpen(); }); }
 const OWNED = [];   // (vecchio elenco: ora è INV.hulls)
 function hullSpec(H){ const E = INV.engs.find(e => e.on === "h:" + H.id), sp = Object.assign({}, H.spec, { noAvatar: true });
   if (E) Object.assign(sp, { engType: E.inb ? (H.spec.engType || "Entrofuoribordo") : "Fuoribordo", engBrand: E.brand, engModel: E.name, hp: E.hp, drive: Object.assign({}, H.drive, { kg: H.kg + E.kg, hp: E.hp, snd: E.snd }) });
@@ -1663,7 +1696,7 @@ function autoLift(B){   // barca rubata: ci va il tuo lift libero più adatto
   if (BR.on || !B || B.hullId || !canLift(B) || liftOf(B)) return false;
   const L = INV.lifts.filter(x => !x.eli && (!x.on || x.on[0] !== "h") && liftFits(x, B)).sort((a, b) => a.hpMax - b.hpMax)[0]; if (!L) return false; mountLift(B, L); return true; }
 function liftHome(B){ if (!B || B.hullId) return; const k = boatKey(B); let ch = false; INV.lifts.forEach(L => { if (L.on === k){ L.on = null; ch = true; } }); if (ch){ LIFT_V++; invSave(); } }
-function buyEngine(m){ const B = myBoat(); if (!B) return false; const E = engItem(m); INV.engs.push(E); mountEngine(B, E); invLevel(); invSave(); return true; }
+function buyEngine(m){ const B = myBoat(); if (!B) return false; const E = engItem(m); INV.engs.push(E); mountEngine(B, E); lvFatto("motore"); invSave(); return true; }
 function waterSpot(sh, dist0){ let spot = null; for (let r = dist0 || 4; r <= 34 && !spot; r += 2) for (const a of [0, 25, -25, 50, -50]){ const p = gmOff(sh, sh.water + a, r); if ([0, 90, 180, 270].every(b => waterOk(gmOff(p, b, 3)))){ spot = p; break; } } return spot; }
 function buyHull(sh, spec, spot){
   const dr = driveOf(spec), H = { id: invId(), spec: Object.assign({}, spec), kg: hullKgOf(spec, dr), drive: { C: dr.C, trim: dr.trim }, at: { lat: spot.lat, lng: spot.lng, h: (sh.water + 90) % 360 },
@@ -1679,7 +1712,7 @@ function buyCofano(sh, c, col){
 }
 function buyBoatAt(sh, spec){ const spot = waterSpot(sh, 5); if (!spot) return null; return buyHull(sh, spec, spot); }
 function ownedRestore(){ if (ownedRestore.done) return; ownedRestore.done = true; try{ invMigrate(); belPulisci(); }catch(e){ console.warn(e); }
-  misCofanoEnsure();
+  try{ lvVecchi(); }catch(e){ console.warn(e); } misCofanoEnsure();
   let i = 0; INV.hulls.forEach(H => { if (!H.at) return; try{ if (H.orm){ i++; const O = H.orm, B = hullBoat(H, { lat: O.P.lat, lng: O.P.lng, h: O.P.h }); if (B) B.orm = { P: O.P, a: O.a, k: 1 }; return; } const at = Object.assign(homeSlot(i++), { h: HOME.cb }); H.at = at; H.pier = homeShore(at); hullBoat(H, at); }catch(e){ console.warn(e); } }); invSave(); }
 const homeShore = p => gmOff(p, (HOME.cb + 270) % 360, 3.5);   // la fondamenta accanto al posto barca (verso ovest)
 // la tua barca affonda: le cose comprate vanno in magazzino
@@ -1700,7 +1733,7 @@ function magOpen(){
   let scelta = null; const casScelte = H => { const b = boats.find(o => o.hullId === H.id), su = b && S.boat === b, giu = b && b.sink; return `<div class="shMine">` + (su ? "Scendi dalla barca per metterla in casa" : giu ? "Sta affondando: aspetta un momento" : "In quale casa la tieni?") + casTutte().map(k => { const qui = H.inv && H.inv.k === k, n = casDentro(k).length, m = casPosti(k), ok = casCiSta(H, k), no = su || giu || qui || !ok || n >= m;
       return `<div class="shRow"><div class="shN"><b>${casTipo(k) === "b" ? "Casa bella · " : ""}${casNome(casC(k))}</b><small>${ok ? n >= m ? "piena" : (m - n === 1 ? "1 posto libero" : "2 posti liberi") : "la barca è troppo lunga"}</small></div><button class="shBuy" data-ck="${k}" ${no ? "disabled" : ""}>${qui ? "È qui" : ok && n >= m ? "Piena" : "Metti qui"}</button></div>`; }).join("") + `</div>`; };
   const paint = () => { const B = myBoat(), where = E => { if (!E.on) return "in magazzino"; const b = boatByKey(E.on); if (!b) return "in magazzino"; return E.on[0] === "h" ? "sulla tua " + (b.name || "barca").replace(" (mio)", "") : "sulla barca rubata (" + (b.name || "barca") + ")"; };
-    body.innerHTML = casRiga() + `` +
+    body.innerHTML = casRiga() +
       `<h4 class="shH">BARCHE (${INV.hulls.length})</h4>` + (INV.hulls.length ? INV.hulls.map((H, i) => { const E = INV.engs.find(e => e.on === "h:" + H.id);
         return `<div class="shRow"><div class="shN"><b>${esc2((H.spec.name || "barca").replace(" (mio)", ""))}</b><small>scafo ${H.kg} kg · ${H.gond ? "a remi" : E ? E.name + " " + E.hp + " CV" : "senza motore"} · ${H.at ? (INV.lv >= 2 ? "in acqua" : "in acqua") : H.inv ? "in casa: " + casNome(casC(H.inv.k)) : "in magazzino"}</small></div>
         ${H.gond ? "" : `<button class="shBuy" data-c="${H.id}">Casa</button>`}
@@ -1711,7 +1744,9 @@ function magOpen(){
       `<h4 class="shH">POWER LIFT ED ELICHE (${INV.lifts.length})</h4>` + (INV.lifts.length ? INV.lifts.map((L, i) => { const can = canLift(B) && (L.eli || liftFits(L, B)) && L.on !== boatKey(B);
         return `<div class="shRow"><div class="shN"><b>${esc2(L.name)}</b><small>${L.eli ? eliTxt(L) : "fino a " + L.hpMax + " CV"} · ${where(L)}</small></div>
         <button class="shBuy" data-l="${i}" ${can ? "" : "disabled"}>Monta</button></div>`; }).join("") : `<p class="shNote">Nessun power lift né elica: li vende Nicola al Cantiere Biasin.</p>`) +
+      `<h4 class="shH">LIVELLO ${INV.lv}</h4><div class="shRow"><div class="shN"><b>Livello ${INV.lv}</b><small>${lvQuanti()} obiettivi su ${LV.length}</small></div><button class="shBuy" data-lv="1">Obiettivi</button></div>` +
       (B ? `<p class="shNote">«Monta» mette il motore sulla barca che stai usando, anche rubata: <b>${esc2(B.name || "barca")}</b>${canMount(B) ? " (anche a bordo, da fermo)" : " — a questa non si può montare un fuoribordo"}.</p>` : "");
+    body.querySelector("[data-lv]").onclick = lvOpen;
     { const b = body.querySelector("[data-casa]"); if (b) b.onclick = () => { if (!b.dataset.ok){ b.dataset.ok = 1; b.textContent = "Sicuro?"; return; } const d = CAS.in && CAS.k === AFF.k; shopClose(); if (d) casExit(); casDisdici(); }; }
     { const b = body.querySelector("[data-bdis]"); if (b) b.onclick = () => { if (!b.dataset.ok){ b.dataset.ok = 1; b.textContent = "Sicuro?"; return; } shopClose(); belDisdici(); }; }
     { const b = body.querySelector("[data-bcomp]"); if (b) b.onclick = () => { if (belCompra(AFF.b.k)){ hint("Casa tua!", 4200); paint(); } }; }
@@ -1960,7 +1995,7 @@ function tesFai(id, P){ if (TESG[id] || !P) return; const pr = TESP[id] || []; T
 const tesSolido = (id, x, z, r) => TES[id].some(q => Math.abs(x - q[0]) < .22 + r && Math.abs(z - q[1]) < .33 + r);
 function tesTick(id, p, now){ const L = TESG[id]; if (!L) return;
   for (const T of L){ const q = TES[id][T.i], U = T.g.userData;
-    if (!T.preso && Math.hypot(p.x - q[0], p.z - q[1]) < 1.15){ T.preso = true; T.t = now; U.oro.visible = true; const a = TESP[id] || (TESP[id] = []); a[T.i] = 1; store.set("ln_gtv_tes", TESP); addSchei(q[3]); hint("+" + q[3] + " schei", 2600); if (navigator.vibrate) try{ navigator.vibrate([20, 40, 30]); }catch(e){} }
+    if (!T.preso && Math.hypot(p.x - q[0], p.z - q[1]) < 1.15){ T.preso = true; T.t = now; U.oro.visible = true; const a = TESP[id] || (TESP[id] = []); a[T.i] = 1; store.set("ln_gtv_tes", TESP); addSchei(q[3]); hint("+" + q[3] + " schei", 2600); if (TES[id].every((x, i) => a[i])) lvFatto("tesori"); if (navigator.vibrate) try{ navigator.vibrate([20, 40, 30]); }catch(e){} }
     if (T.t){ const s = (now - T.t) / 1000, k = Math.min(1, s / .7); U.cop.rotation.x = -1.9 * k * (2 - k); U.oro.visible = s < 2.6; U.oro.position.y = s > 1.6 ? -(s - 1.6) * .12 : 0; if (s > 2.7) T.t = 0; } } }
 /* ---------- Tesoro personale sullo yacht (richiesta di Pietro del 02/01/2027): 10.000 schei, solo per l'account vlvhouse, una volta sola ----------
    Sulla terrazza di poppa dove comincia la Storia, a sinistra della porta. Gli altri non lo vedono. Presa salvata in `TESP[k]`. Un altro regalo = altra voce. */
@@ -2455,7 +2490,7 @@ function musOpera(me){ if (!MUSA.big || Math.abs(me.x) < 2.4) return -1; const i
 function musTasto(me){ if (VITA.ko) return null; if (!MUSA.big && ((me.x > 1.2 && me.z < 2.3 && me.z > .5) || (me.z > 2.9 && me.z < 4.3 && Math.abs(me.x) < 1.6))) return negO("banco", "museo", "Biglietto"); return musOpera(me) >= 0 ? negO("guarda", "museo", "Guarda") : undefined; }
 function musApri(){ const P = Math.round(regV("mus_prezzo")), body = $("#shopB"); supSheet("Museo", MUSA.N[MUSA.k], () => { body.innerHTML = `<div class="shRow"><div class="shN"><b>Biglietto del museo</b><small>Vale fino all'uscita</small></div><button class="shBuy" ${MUSA.big || S.schei < P ? "disabled" : ""}>${MUSA.big ? "Preso" : schN(P)}</button></div>`;
     body.querySelector("button").onclick = () => { if (MUSA.big || S.schei < P) return; addSchei(-P); MUSA.big = true; musAgg(); shopClose(); hint("Buona visita", 2000); }; }); }
-function musGuarda(){ const i = musOpera(tabLocal(S)); if (i < 0) return; const [t, s] = MUSA.O[MUSA.k][i], q = MUSA.T[MUSA.k], V = MUS.v[q] = Array.isArray(MUS.v[q]) ? MUS.v[q] : []; let pr = 0; if (!V.includes(i)) V.push(i); if (V.length >= 6 && !MUS.p[q]){ MUS.p[q] = 1; pr = Math.round(regV("mus_premio")); addSchei(pr); } store.set("ln_gtv_mus", MUS);
+function musGuarda(){ const i = musOpera(tabLocal(S)); if (i < 0) return; const [t, s] = MUSA.O[MUSA.k][i], q = MUSA.T[MUSA.k], V = MUS.v[q] = Array.isArray(MUS.v[q]) ? MUS.v[q] : []; let pr = 0; if (!V.includes(i)) V.push(i); if (V.length >= 6 && !MUS.p[q]){ MUS.p[q] = 1; pr = Math.round(regV("mus_premio")); addSchei(pr); lvFatto("museo"); } store.set("ln_gtv_mus", MUS);
   supSheet(t, pr ? "Collezione completa: +" + schN(pr) : "Opere viste: " + V.length + " su 6", () => { const d = document.createElement("div"); d.style.cssText = "padding:14px 16px;font:500 17px/1.5 inherit;max-width:60ch"; d.style.fontSize = "17px"; d.style.lineHeight = "1.5"; d.textContent = s; $("#shopB").replaceChildren(d); }); }
 /* Cinema: biglietto al banco, ci si siede e il film parte sullo schermo (cinema.js, disegnato su una tela a 15 fotogrammi al secondo solo mentre si è dentro); le luci si abbassano. Poltrone uguali a servizi.py. */
 const CINE_P = 5, CINE = { bi: null, on: null, t: 0, m: null, cl: [], mat: [], f: 0, su: 0 }, CINE_X = [-1, 1].flatMap(s => [0, 1, 2, 3, 4].map(i => s * (1.35 + .62 * i))), CINE_Z = [6, 7.1, 8.2, 9.3];
@@ -2549,7 +2584,7 @@ function rapTick(dt, now){ const R = RAP, q = TAB.neg, N = NEG[q], me = tabLocal
     const w = tabWorld(n.x, n.z), k = gmM(S.lat); n.lat = w.lat; n.lng = w.lng; n.root.visible = true; n.root.position.set((w.lng - S.lng) * k.x, n.y, -(w.lat - S.lat) * k.y); n.root.rotation.y = Math.PI - n.hdg * Math.PI / 180; npcW(n, want, dt); if (n.acts.walk) n.acts.walk.timeScale = n.v / PS.V.M.walk / MAN_K; n.mixer.update(dt); personaPose(n.p, dt, now / 1000); if (n.arma) perArmaPos(n); }
   // il bottino
   if (!R.fatto && !R.vuota && R.all && !vivi && punta) R.p = Math.min(1, R.p + dt / RAP_T); else if (!R.fatto) R.p = Math.max(0, R.p - dt / RAP_T * .5);
-  if (R.p >= 1 && !R.fatto){ R.fatto = true; const n = Math.round(regV(q === "banca" ? "rap_banca" : "rap_gioie") * (.8 + Math.random() * .4)); RAP_D[R.k] = Date.now(); for (const k in RAP_D) if (Date.now() - RAP_D[k] > 864e5) delete RAP_D[k]; store.set("ln_gtv_rap", RAP_D); addSchei(n); hint("+" + n + " schei", 2600); if (navigator.vibrate) try{ navigator.vibrate([30, 40, 60]); }catch(e){} try{ saveGame(); }catch(e){} }
+  if (R.p >= 1 && !R.fatto){ R.fatto = true; const n = Math.round(regV(q === "banca" ? "rap_banca" : "rap_gioie") * (.8 + Math.random() * .4)); RAP_D[R.k] = Date.now(); for (const k in RAP_D) if (Date.now() - RAP_D[k] > 864e5) delete RAP_D[k]; store.set("ln_gtv_rap", RAP_D); addSchei(n); hint("+" + n + " schei", 2600); if (q === "banca") lvPiu("banca"); if (navigator.vibrate) try{ navigator.vibrate([30, 40, 60]); }catch(e){} try{ saveGame(); }catch(e){} }
   rapBarra(R.fatto ? 0 : R.p); if (R.por) R.por.rotation.y += ((R.fatto ? 2.25 : R.p * 1.3) - R.por.rotation.y) * Math.min(1, dt * 3);
   const f = R.all ? .5 + .5 * Math.sin((now - R.all) / 1000 * 7) : 0; R.mat.forEach(([m, c]) => m.color.setRGB(c.r, c.g * (1 - .45 * f), c.b * (1 - .45 * f))); }
 function rapBarra(p){ let e = RAP.el; if (!e){ if (!p) return; e = RAP.el = document.createElement("div"); e.id = "rapP"; e.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 3h6l-1.500 4c4 2 6 5.500 6 9 0 3.500-3 5-7.500 5S4.500 19.500 4.500 16c0-3.500 2-7 6-9z"/></svg><u><s></s></u>'; (document.querySelector(".gtvUI") || document.body).appendChild(e); }
@@ -2772,7 +2807,7 @@ function pesTocca(){ const D = PES.d, now = performance.now(), c = PES_C[D.canna
   if (PES.st === 1){ pesVia(); return; }
   // più la canna è buona, più i pesci comuni pesano meno
   pesVia(); const L = PES_F.map(f => [f, Math.pow(f[5], c.k)]); let r = Math.random() * L.reduce((a, x) => a + x[1], 0), F = L[0][0]; for (const [f, w] of L){ r -= w; if (r <= 0){ F = f; break; } }
-  const u = Math.random(), q = [F[0], Math.round(F[2] + (F[3] - F[2]) * u * (.4 + .6 * u))]; if (D.f.length >= 40) D.f.shift(); D.f.push(q); pesSalva(); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){}
+  const u = Math.random(), q = [F[0], Math.round(F[2] + (F[3] - F[2]) * u * (.4 + .6 * u))]; if (D.f.length >= 40) D.f.shift(); D.f.push(q); if (!Array.isArray(D.sp)) D.sp = []; if (!D.sp.includes(q[0])) D.sp.push(q[0]); pesSalva(); lvConta("pesca", D.sp.length); if (navigator.vibrate) try{ navigator.vibrate(40); }catch(e){}
   let E = $("#pesC"); if (!E){ E = document.createElement("div"); E.id = "pesC"; (document.querySelector(".gtvUI") || document.body).appendChild(E); } E.innerHTML = `<img src="pesci/foto/${F[0]}.webp" alt="">${F[1]}<small>${q[1]} cm · vale ${schN(pesV(q))}</small><i>Foto: Click &amp; Fish, E. Cenci, EUT 2015 · CC BY-SA 3.0</i>`; E.style.display = "block"; clearTimeout(PES.ct); PES.ct = setTimeout(() => { E.style.display = "none"; }, 3600); }
 /* ---------- Casa popolare in affitto (`CAS`; richiesta di Pietro): Baia del Re o Sant'Elena, stessi interni, facciate diverse ----------
    Modelli `casa-baia.glb`, `casa-elena.glb` (fuori: nodi fuori, vetri, cartello) e `casa-dentro.glb` (nodi terra, primo, scala, vetro, vetrod), fatti da strumenti/casa (fuori.py, dentro.py).
@@ -2883,9 +2918,9 @@ function casNuova(){ belPulisci(); for (const k in AFF.d) if (!casMia(k)) delete
   if (HOMEM.mk) try{ HOMEM.mk.setLngLat([HOME.lng, HOME.lat]); HOMEM.mk.getElement().querySelector("span").textContent = "Casa"; }catch(e){} BLD.t = 0; try{ saveGame(); }catch(e){} }
 function casPrendi(k){ if (!CAS_L[k] && !AFF.d[k]){ const c = Object.assign({}, CAS_G[k]); delete c.bd; AFF.d[k] = Object.assign(c, casDock(gmOff(c, c.out, .8))); } AFF.pri = k; }
 function casAffitta(k){ if (!casC(k) || casMia(k)) return false; const back = AFF.k ? AFF.cap : 0, tot = CAS_P.mese + CAS_P.cap; if (S.schei + back < tot) return false; addSchei(back - tot);
-  const t = Date.now(); casPrendi(k); AFF.k = k; AFF.dal = t; AFF.pag = t + CAS_M; AFF.cap = CAS_P.cap; casNuova(); return true; }
+  const t = Date.now(); casPrendi(k); AFF.k = k; AFF.dal = t; AFF.pag = t + CAS_M; AFF.cap = CAS_P.cap; casNuova(); lvFatto("casa"); return true; }
 function casCompra(k){ if (!casC(k) || k === "casa0" || AFF.own.includes(k)) return false; const back = AFF.k === k ? AFF.cap : 0; if (S.schei + back < CAS_P.comp) return false; addSchei(back - CAS_P.comp);
-  casPrendi(k); if (AFF.k === k){ AFF.k = null; AFF.cap = AFF.pag = AFF.dal = 0; } AFF.own.push(k); casNuova(); return true; }
+  casPrendi(k); if (AFF.k === k){ AFF.k = null; AFF.cap = AFF.pag = AFF.dal = 0; } AFF.own.push(k); casNuova(); lvFatto("casa"); return true; }
 function casDisdici(){ if (!AFF.k) return; const c = AFF.cap; AFF.k = null; AFF.cap = AFF.pag = AFF.dal = 0; casNuova(); if (c) addSchei(c); hint("Disdetto", 5200); }
 /* ogni 30 giorni veri si paga da solo; dopo un'assenza lunga si paga un mese solo. Senza schei: prima la caparra, poi si torna alla casa gratis (niente si perde) */
 function casMese(){ if (!AFF.k || NOST || !playing || Date.now() < AFF.pag) return; AFF.pag = Date.now() + CAS_M;
@@ -3148,8 +3183,8 @@ function belPrendi(k){ const c = belDati(k), C = Object.assign({}, CAS_G[k]); de
 // le barche ormeggiate non stanno sotto la gru
 function belOrm(D){ const G = D.gate; if (!D.dock) Object.assign(D, casDock(gmOff(D, D.out, .8), 170)); if (!G || G.t) return;
   if (G && D.dock){ const m = gmM(G.lat), c = gmOff(G, G.out, belLf(G) - 1), via = p => Math.hypot((p.lat - c.lat) * m.y, (p.lng - c.lng) * m.x); if (via(D.dock) < 9) for (const [h, r] of [[D.cb, 9], [D.cb, 12], [(D.cb + 180) % 360, 9], [(D.cb + 180) % 360, 12]]){ const p = gmOff(D.dock, h, r); if (via(p) > 8 && waterOk(p) && [0, 90, 180, 270].every(a => waterOk(gmOff(p, a, 1.2)))){ D.dock = { lat: p.lat, lng: p.lng }; if (h !== D.cb) D.cb = h; break; } } } }
-function belAffitta(k){ const c = belDati(k), tot = CAS_P.bmese + CAS_P.bcap, back = AFF.b.k ? AFF.b.cap : 0; if (!c || casMia(k) || belPuo(k, c) || BEL.gru || S.schei + back < tot) return false; addSchei(back - tot); const t = Date.now(); belPrendi(k); AFF.b = { k, dal: t, pag: t + CAS_M, cap: CAS_P.bcap }; casNuova(); return true; }
-function belCompra(k){ const mia = AFF.b.k === k, c = mia ? {} : belDati(k), back = mia ? AFF.b.cap : 0; if (!c || AFF.own.includes(k) || (!mia && belPuo(k, c)) || BEL.gru || S.schei + back < CAS_P.bcomp) return false; addSchei(back - CAS_P.bcomp); if (mia) AFF.b = { k: null }; else belPrendi(k); AFF.own.push(k); casNuova(); return true; }
+function belAffitta(k){ const c = belDati(k), tot = CAS_P.bmese + CAS_P.bcap, back = AFF.b.k ? AFF.b.cap : 0; if (!c || casMia(k) || belPuo(k, c) || BEL.gru || S.schei + back < tot) return false; addSchei(back - tot); const t = Date.now(); belPrendi(k); AFF.b = { k, dal: t, pag: t + CAS_M, cap: CAS_P.bcap }; casNuova(); lvFatto("bella"); return true; }
+function belCompra(k){ const mia = AFF.b.k === k, c = mia ? {} : belDati(k), back = mia ? AFF.b.cap : 0; if (!c || AFF.own.includes(k) || (!mia && belPuo(k, c)) || BEL.gru || S.schei + back < CAS_P.bcomp) return false; addSchei(back - CAS_P.bcomp); if (mia) AFF.b = { k: null }; else belPrendi(k); AFF.own.push(k); casNuova(); lvFatto("bella"); return true; }
 function belLascia(){ const k = AFF.b.k; if (!k) return; if (CAS.in && CAS.k === k) casExit(); belVia(k); AFF.b = { k: null }; casNuova(); }
 function belDisdici(){ if (!AFF.b.k || BEL.gru) return; const c = AFF.b.cap; belLascia(); if (c) addSchei(c); hint("Disdetta", 5200); }
 function belMese(){ const A = AFF.b; if (!A.k || NOST || !playing || BEL.gru || Date.now() < A.pag) return; A.pag = Date.now() + CAS_M;
@@ -5087,7 +5122,7 @@ function rmpLoc(r, p){ const k = gmM(p.lat), e = (p.lng - r.lng) * k.x, n = (p.l
 const rmpSpinta = v => Math.max(2.6, Math.min(7.2, v * .56)) / MAN_K;
 // volo guidato: si sale secondo la velocità, poi la corsa in avanti si aggiusta (e se serve si vola più bassi) per scendere sul tetto di là, né corti né lunghi
 function rmpLancio(R, salto){ const g = GRAV * MAN_K, giu = R.y + RMP.H - R.giu.y, T = u => (u + Math.sqrt(Math.max(0, u * u + 2 * g * giu))) / g, a = R.gap + 1.2, b = R.gap + Math.max(2, R.dep - 2.5); let u = Math.hypot(rmpSpinta(S.v) * MAN_K, salto * MAN_K);
-  if (!salto) while (u > 3.4 && S.v * T(u) > b) u -= .1; if (S.v > 4.5) S.v = Math.max(a / T(u), Math.min(b / T(u), S.v)); S.vy = u / MAN_K; S.rmpV = 1; }
+  if (!salto) while (u > 3.4 && S.v * T(u) > b) u -= .1; if (S.v > 4.5) S.v = Math.max(a / T(u), Math.min(b / T(u), S.v)); S.vy = u / MAN_K; S.rmpV = 1; S.rmpR = R; }
 function rmpVola(){ const a = Math.abs(S.y) < .02 && S.vy <= 0, R = RMP.su; RMP.su = null; if (!SK.on || !a || S.v < 2.5) return;
   if (R){ const [t, l] = rmpLoc(R, S); if (t > -.02 && t < 1.6 && Math.abs(l) < RMP.W / 2 + .4 && Math.abs(angDiff(skDir(), R.h)) < 60){ S.fl = R.y + RMP.H; rmpLancio(R, 0); SK.flip = 0; SK.fT = 0; skClack(1, 1200); if (navigator.vibrate) try{ navigator.vibrate(18); }catch(e){} return; } }
   for (const s of SLABS) if (s.rmp && Math.abs(S.fl - s.rmp.y) < RMP.H + .4){ const [t, l] = rmpLoc(s.rmp, S); if (t <= 0 && t > -RMP.L && Math.abs(l) < RMP.W / 2 && Math.abs(angDiff(skDir(), s.rmp.h)) < 60){ RMP.su = s.rmp; return; } } }
@@ -5718,7 +5753,7 @@ function rescDest(p){ if (RESC.st !== "ask" && RESC.st !== "ride") return false;
 function rescSkip(){ if (RESC.st !== "ride" || !RESC.dest) return; const d = RESC.dest; rescRelease(); S.lat = d.lat; S.lng = d.lng; S.fl = 0; S.y = S.vy = 0; S.swim = false;
   if (S.cam){ S.cam.lat = S.lat; S.cam.lng = S.lng; } RESC.landAt = performance.now(); hint(d.name || "Arrivato", 2600); S.wp = null; try{ radarWp(); }catch(e){} }
 function rescPunch(){ const B = RESC.B; if (!B || (RESC.st !== "ride" && RESC.st !== "ask")) return;
-  try{ rig.doPunch(); }catch(e){} if (navigator.vibrate) try{ navigator.vibrate([25, 40, 25]); }catch(e){}
+  lvFatto("ruba"); try{ rig.doPunch(); }catch(e){} if (navigator.vibrate) try{ navigator.vibrate([25, 40, 25]); }catch(e){}
   const spec = Object.assign({}, B.spec, { noAvatar: true, crew: false, cop: false }), at = { lat: B.lat, lng: B.lng }, h = B.h;
   setTimeout(() => {
     rescRelease(); B.placed = false; B.g.visible = false; B.tryT = performance.now() + 20000;   // il barcaiolo finisce in acqua, la sua barca è tua
@@ -5820,7 +5855,7 @@ function copFuori(C, dt, now){ if (!C.sink && !C.dead) return false; const k = g
 function polVel(A, B){ const a = A.h * Math.PI / 180, b = B.h * Math.PI / 180; return Math.hypot((A.v || 0) * Math.sin(a) - (B.v || 0) * Math.sin(b), (A.v || 0) * Math.cos(a) - (B.v || 0) * Math.cos(b)) * 3.6; }
 function polAffonda(C, chi){ if (C.sink) return; C.sink = { t0: performance.now() }; C.v = 0; lootMetti(C); if (chi) hint(chi, 3000); }
 function polUrto(C, B, now){ if (now - (C.urtoT || 0) < 1300 || B.sink || C.sink) return false; C.urtoT = now; const kb = scafoKg(B), kc = scafoKg(C), rel = polVel(C, B); if (navigator.vibrate) try{ navigator.vibrate(70); }catch(e){}
-  if (rel > 18 && kb > kc){ ricOffesaUrto(C); polAffonda(C, "Affondata!"); affondaUrto(B, C); return true; }
+  if (rel > 18 && kb > kc){ ricOffesaUrto(C); polAffonda(C, "Affondata!"); affondaUrto(B, C); lvPol(C); return true; }
   if (kb > kc || !(Math.abs(B.v) > 2 || rel > 18)) { B.v *= .8; return false; }
   if (!(B.hp > 0)) B.hp = BOAT_HP; B.hp = rel > 18 && kb < kc ? 0 : Math.max(0, B.hp - 40); B.v *= .55; try{ hurt(.12); }catch(e){}
   if (B.hp > 0){ hint("Scafo " + Math.round(B.hp / BOAT_HP * 100) + "%", 1600); return false; }
@@ -5852,7 +5887,7 @@ function ricStart(){ const N = Math.round(regV("pol_barche")); if (!N) return; R
     for (let t = 0; t < 90; t++){ const p = gmOff(S.boat || S, Math.random() * 360, 100 + Math.random() * 150); if (!waterOk(p) || ![0, 90, 180, 270].every(b => waterOk(gmOff(p, b, 2.5))) || RIC.cops.some(o => Math.hypot((o.lat - p.lat) * k.y, (o.lng - p.lng) * k.x) < 12)) continue; const d = polDist(p); if (!best || d < best.d) best = { p, d }; }
     if (!best) continue; pilotRevive(C); Object.assign(C, best.p, { h: bearOf(best.p, S), v: 0, placed: true, okT: performance.now(), sink: null, hp: 0, nbL: null, dev: 0, i, sceso: false, ag: null, botT: undefined }); RIC.cops.push(C); }
   if (RIC.cops.length === resti.length){ RIC.on = false; return; } sirenOn(true); if (navigator.vibrate) try{ navigator.vibrate([40, 80, 40]); }catch(e){} }
-function ricEnd(){ if (!RIC.on) return; RIC.on = RIC.armi = false; RIC.su = 0; RIC.via = performance.now(); sirenOn(false); }
+function ricEnd(){ if (!RIC.on) return; RIC.on = RIC.armi = false; RIC.su = 0; RIC.pp = null; RIC.tele = false; RIC.via = performance.now(); sirenOn(false); }
 // multa: affiancata e fermata
 function ricMulta(){ const m = regV("pol_multa"), t = m ? -addSchei(-m) || 0 : 0; ricEnd(); RIC.pace = performance.now() + 8000; hint(t ? "Multa −" + casIt(t) : "Fermato", 3600); }
 function ricTick(dt, now){ const E = $("#limP"), W = $("#ricP"), B = S.boat, no = ricNo();
@@ -5877,8 +5912,9 @@ function ricTick(dt, now){ const E = $("#limP"), W = $("#ricP"), B = S.boat, no 
     if (RIC.on && !B && !S.swim && !S.car && !S.pass && S.fl < 3 && d < 55 && now - (C.scT || 0) > 700){ C.scT = now; polScende(C); }
     if (RIC.on && RIC.armi) polSpara(C, dt, now);
     copDraw(C, now); }
-  if (RIC.on){ const v = B ? Math.abs(B.v) : 0; RIC.fermo = !RIC.armi && ((B && near < 9 && v < 2) || (S.swim && near < 5)) ? RIC.fermo + dt : 0; if (RIC.fermo > 2) return ricMulta();
-    RIC.perso = (!B && !RIC.cops.some(C => C.sceso && C.ag && distOf(C.ag, S) < 60)) || near > regV("pol_fuga") ? RIC.perso + dt : 0; if (RIC.perso > regV("pol_tempo") * (VST.m ? .5 : 1)) ricEnd(); }
+  if (RIC.on){ if (RIC.pp && distOf(RIC.pp, S) > 120) RIC.tele = true; RIC.pp = { lat: S.lat, lng: S.lng };   /* teletrasporto o ospedale: le pattuglie ti perdono, ma non è una fuga */
+    const v = B ? Math.abs(B.v) : 0; RIC.fermo = !RIC.armi && ((B && near < 9 && v < 2) || (S.swim && near < 5)) ? RIC.fermo + dt : 0; if (RIC.fermo > 2) return ricMulta();
+    RIC.perso = (!B && !RIC.cops.some(C => C.sceso && C.ag && distOf(C.ag, S) < 60)) || near > regV("pol_fuga") ? RIC.perso + dt : 0; if (RIC.perso > regV("pol_tempo") * (VST.m ? .5 : 1)){ const t = RIC.tele; ricEnd(); if (!t){ hint("Seminati!", 1800); lvFatto("fuga"); } } }
   if (SIREN.g) SIREN.g.gain.setTargetAtTime(SND.on ? Math.max(0, .09 * (1 - near / 300)) : 0, SND.ensure().currentTime, .2); }
 // una pattuglia va verso `tgt` in acqua; `me` = chi insegue (per ricomparire dietro se resta incastrata). Torna la distanza da `me`
 function copGo(C, tgt, me, dt, now, segue){ const k = gmM(S.lat);
@@ -6476,7 +6512,7 @@ function skTesta(z0, dt){ if (DU || ptPace()) return; const k = gmM(S.lat), z1 =
   for (const n of TAB.in ? RAP.q === "banca" ? RAP.P : [] : NPC.peds.concat(onlGente())){ if (!n.placed || !n.alive || !n.root || !n.root.visible || (n.on && ON.pt.compagno(n.on))) continue; const y = n.y || 0, d = Math.hypot((n.lng - S.lng) * k.x, (n.lat - S.lat) * k.y); if (d < bd && z0 >= y + H * .72 && z1 <= y + H + .12){ bd = d; m = n; } }
   if (!m) return; const P = new THREE.Vector3((m.lng - S.lng) * k.x, (m.y || 0) + H, -(m.lat - S.lat) * k.y); let ko;
   if (m.on) ko = ON.colpisci(m.on, "cecchino", ARMI.cecchino.dmg * ARMI.cecchino.head, 1); else { ko = npcDamage(m, 1000); if (m.kind === "cop" || m.agente) rispondi(m); else if (m.p) perOffeso(m); }
-  gunBurst(P.clone(), "sangue"); hitMark(ko); dmgNum(P, 100, true); skClack(1.3, 420); S.vy = JUMP * .62; S.fallTop = null; SK.sq = .7; if (navigator.vibrate) try{ navigator.vibrate([20, 30, 45]); }catch(e){} }
+  if (ko) lvFatto("skate"); gunBurst(P.clone(), "sangue"); hitMark(ko); dmgNum(P, 100, true); skClack(1.3, 420); S.vy = JUMP * .62; S.fallTop = null; SK.sq = .7; if (navigator.vibrate) try{ navigator.vibrate([20, 30, 45]); }catch(e){} }
 // ---- posa e tavola (dopo le animazioni, prima del disegno)
 // l'animazione non riscrive un osso che non cambia: prima di girarlo si riparte dalla sua posa, se no la rotazione si somma a ogni fotogramma
 function skRotW(b, ang){ if (!b) return; const u = b.userData; if (u.skA && b.quaternion.equals(u.skA)) b.quaternion.copy(u.skB); if (!ang){ u.skA = null; return; } u.skB = (u.skB || new THREE.Quaternion()).copy(b.quaternion); b.updateMatrixWorld(true); const q = LIMB.q.setFromAxisAngle(LIMB.v[0].set(0, 1, 0), ang); b.getWorldQuaternion(LIMB.q2); const pq = new THREE.Quaternion(); b.parent.getWorldQuaternion(pq); b.quaternion.copy(pq.invert().multiply(q.multiply(LIMB.q2))); u.skA = (u.skA || new THREE.Quaternion()).copy(b.quaternion); b.updateMatrixWorld(true); }
@@ -7406,7 +7442,7 @@ function pilotRevive(B){ const P = pilotOf(B); if (P) P.visible = true; B.dead =
 function npcSteal(B){ const spec = Object.assign({}, B.spec, { noAvatar: true, crew: false, cop: false }), at = { lat: B.lat, lng: B.lng }, h = B.h;
   B.placed = false; B.g.visible = false; B.tryT = performance.now() + 20000; pilotRevive(B);
   const NB = addBoat(spec, at, h, null, { noSave: true }); if (!NB) return null; if (NB.m.userData.moto) NB.moto = true; 
-  NB.pier = gmOff(at, (h + 90) % 360, 3); NB.home = { lat: at.lat, lng: at.lng, h }; return NB; }
+  NB.pier = gmOff(at, (h + 90) % 360, 3); NB.home = { lat: at.lat, lng: at.lng, h }; lvFatto("ruba"); return NB; }
 function boatHitAt(ll, y, skip){ const k = gmM(S.lat);
   const test = B => { if (!B || B === S.boat || B === OSP.B || B === skip || B.sink || B.gone || B.placed === false || !B.lat || !B.L) return null;
     const e = (ll.lng - B.lng) * k.x, n = (ll.lat - B.lat) * k.y, r = B.h * Math.PI / 180, u = e * Math.sin(r) + n * Math.cos(r), w = e * Math.cos(r) - n * Math.sin(r);
@@ -7425,7 +7461,7 @@ function boatShot(B, eng, dmg, arma){
   if (B.sink || B.gone) return; ricOffesa(B); if (!(B.hp > 0)) B.hp = BOAT_HP;
   B.hp = Math.max(0, B.hp - dmg); hitMark(B.hp <= 0);
   if (B.hp > 0) return;
-  const now = performance.now();
+  const now = performance.now(); lvPol(B);
   if (NPC.boats.includes(B) || B.cop){ B.sink = { t0: now }; B.v = 0; lootMetti(B); return; }
   B.sink = { t0: now }; B.v = 0; B.thr = 0; if (B.hullId) hint("Affondata!", 2600);
   if (B.hullId) setTimeout(() => { try{ sinkMine(B); }catch(e){} }, 2000);
@@ -7767,7 +7803,7 @@ function step(now){
   // salto
   if (S.y > 0 || S.vy > 0){ S.vy -= GRAV * dt; { const z0 = feetZ(); S.y = Math.max(0, S.y + S.vy * dt); if (SK.on && S.vy < 0) skTesta(z0, dt); } if (HASOT && S.y > .55 && S.fl < .6 && SOT.bits(S) === 4){ S.y = .55; S.vy = Math.min(0, S.vy); }   /* la testa contro il soffitto */ S.fallTop = Math.max(S.fallTop ?? -1e9, feetZ());
     if (S.y === 0){ S.vy = 0; rig.landed(); const drop = (S.fallTop ?? S.fl) - S.fl; S.fallTop = null;
-      const gr = S.rmpV ? 9 : 4; S.rmpV = 0; if (drop > gr) hurt(S.fl < .2 && inWater(S) ? (drop - 12) / 30 : (drop - gr) / 14, "caduta"); } }
+      const gr = S.rmpV ? 9 : 4; if (S.rmpV && S.rmpR && S.fl > 2.5 && distOf(S, S.rmpR) > S.rmpR.gap) lvFatto("salto"); S.rmpV = 0; S.rmpR = null; if (drop > gr) hurt(S.fl < .2 && inWater(S) ? (drop - 12) / 30 : (drop - gr) / 14, "caduta"); } }
   else S.fallTop = null;
   if (S.boat && !S.boat.croL && !S.boat.bel){ if (S.boat.pos) posNaviga(S.boat, dt, now); else { const L = gasLevetta(ix, iy, keyb); boatDrive(S.boat, dt, L[0], L[1]); } S.v = 0; try{ SND.tick(dt, S.boat); }catch(e){} }
   if (S.car){ carDrive(S.car, dt, ix, iy); if (!S.car.bici) try{ SND.tick(dt, S.car); }catch(e){} }
@@ -8868,7 +8904,7 @@ function ospTick(dt, now){ for (let i = OSP.L.length - 1; i >= 0; i--) ospVolo(O
 function ospRuba(){ const B = OSP.B; if (!B || B.on || OSP.ruba) return; OSP.ruba = performance.now(); if (B.dead || !pilotOf(B)) ospPrendi(); }
 function ospPrendi(){ const B = OSP.B; OSP.ruba = 0; if (!B) return; const P = pilotOf(B), viva = P && P.visible && !B.dead; if (viva) try{ ospLancia(B, P); }catch(e){ console.warn("lancio", e); } if (navigator.vibrate) try{ navigator.vibrate([25, 40, 25]); }catch(e){}
   ricOffesa(B); ospVia(); let NB = null;
-  if (B.gond){ const at = { lat: B.lat, lng: B.lng }, m = gondModel(0), dv = Object.assign({}, GOND_DRIVE); B.placed = false; B.g.visible = false; B.tryT = performance.now() + 20000; pilotRevive(B); if (m) NB = addBoat(GOND_SPEC, at, B.h, null, { tplCro: m, gond: true, full: true, noSave: true, deck: .5 * BOAT_K, spec0: GOND_SPEC, dv0: dv, tank: 1, fuel: 1 }); if (NB) NB.home = { lat: at.lat, lng: at.lng, h: B.h }; }
+  if (B.gond){ const at = { lat: B.lat, lng: B.lng }, m = gondModel(0), dv = Object.assign({}, GOND_DRIVE); B.placed = false; B.g.visible = false; B.tryT = performance.now() + 20000; pilotRevive(B); if (m) NB = addBoat(GOND_SPEC, at, B.h, null, { tplCro: m, gond: true, full: true, noSave: true, deck: .5 * BOAT_K, spec0: GOND_SPEC, dv0: dv, tank: 1, fuel: 1 }); if (NB){ NB.home = { lat: at.lat, lng: at.lng, h: B.h }; lvFatto("ruba"); } }
   else NB = npcSteal(B);
   if (!NB) return; NB.v = B.v * .7; boardNear = NB; boardToggle(); hint("È tua!", 2600); }
 // il pilota vola fuori bordo dalla parte opposta alla tua, tonfo, poi resta a galla qualche secondo
@@ -10110,7 +10146,7 @@ function ptTick(dt, now){ const P = ON.pt; if (!P.via) return; const g = P.giro(
   if (now - PTG.tH > 250){ PTG.tH = now; const Z = P.zona(); P.schermo({ fuori, metri: fuori && Z.length ? P.bordo(Z, me).d : 0, compagni: [...P.squadra].map(i => { const v = P.veri.get(i), o = ON.P.get(i), q = o && (o.vis || o.qui); return { nm: v.nm, col: ptCol(i), vivo: v.vivo && !(o && o.ko), hp: o ? o.hp : 100, d: q ? distOf(S, q) : null }; }) }); }
   if (now - PTG.t > 1000){ const w = Math.min(3, (now - PTG.t) / 1000); PTG.t = now; if (!P.fine) ptPunti(w); ptCompare(now); P.controlla(); } }
 if (ONB){ const st = document.createElement("style"); st.textContent = `#croInfo{top:calc(48px + env(safe-area-inset-top,0px))!important}.ptN{color:#ff7b6e!important}.ptN u{background:#ff453a!important}`; document.head.appendChild(st);
-  ON.pt.G = { qui: b => { const n = PTG.B.get(b); return !!n && n.alive && n.placed; }, finita: v => { PTG.fine = true; for (const n of [...PTG.B.values()]) ptTogli(n); try{ SND.stop(); }catch(e){} } }; }
+  ON.pt.G = { qui: b => { const n = PTG.B.get(b); return !!n && n.alive && n.placed; }, finita: v => { PTG.fine = true; if (v) lvFatto("br"); for (const n of [...PTG.B.values()]) ptTogli(n); try{ SND.stop(); }catch(e){} } }; }
 const ptRete = { nave: ptNave, padrone: b => { const n = PTG.B.get(b); return n ? n.mio ? ON.id : n.pad : null; },
   gente: m => { const L = []; let vic = false; for (const o of ON.P.values()) if (o.qui && distOf(o.qui, m) < 420) vic = true; if (vic) for (const n of PTG.B.values()) if (n.mio && L.length < 8 && (n.alive || n.t < 4)) L.push([n.bot, Math.round(n.lat * 1e7), Math.round(n.lng * 1e7), Math.round(n.hdg), Math.max(0, Math.round(n.hp)), n.p.pose === "mira" ? 1 : 0, Math.max(0, DU_W.indexOf(n.arm))]); return L; },
   // avversari mossi da un altro telefono; se due telefoni hanno lo stesso, lo tiene quello con l'id più basso
@@ -10201,7 +10237,7 @@ function onlMappa(){ if (!radar) return; if (ONB){ ptMappa(); ptDotMappa(); } co
 if (window.GTV_DBG) Object.assign(GTV_DBG, { perD, ptMacchia, ptStrade, ptFilo, ptFuga, landOk, botOk, ptPunti, ptGente, ptCompare, ptLascia, saltoTick, jump, MIR, MIRINI, mirPrendi, mirGira, mirUpd, aimToggle, fpEsci, tpAimDir, mirPunto, gunTrace, gunScreenRay, TP, curW, wpnSet, wlCell, SK, skSet, polVel, scafoKg, scafoHp, cantTick, cantPunti, scafoDanno, PART, BTZ, muroRiva, boatDrive, boats, NPC, PTG, ptMetti, VITA, ONG, ptPosto, croLocal, croLeave, npcDamage, onlStato });
 if (window.GTV_DBG) Object.assign(GTV_DBG, { MON, monTick, monCell });
 if (window.GTV_DBG) Object.assign(GTV_DBG, { SHK, trema, affondaUrto, schianto, boatCrash, scafoKg, PER, perMax, NPC, monMare });
-if (window.GTV_DBG) Object.assign(GTV_DBG, { SOL, NEG, TAB, negEnter, negExit, skTesta, WLOOT, NPC, eliSali, ELI, shoot, INC, siEsce, bldTop, bldEdge, blockedAt, vecMove, salta(){ S.vy = JUMP; S.grabT = performance.now() + 1100; }, RMP, rmpDi, rmpTick, SK, skSet, skJump, bldFind, bldTop, distOf, gmOff, SLABS, inW: p => inWater(p) });
+if (window.GTV_DBG) Object.assign(GTV_DBG, { LV, INV, lvFatto, lvConta, lvPiu, lvPol, lvPremio, shopOpen, BIA_SHOP, SHOPS, carEnter, rmpLancio, RMP, garSalva, PES, pesTocca, TESP, MUS, AUTO, TAXI, taxiTick, boatShot, lvVecchi, lvOpen, magOpen, buyEngine, RIC, ricStart, ricTick, npcSteal, AFF, SOL, NEG, TAB, negEnter, negExit, skTesta, WLOOT, NPC, eliSali, ELI, shoot, INC, siEsce, bldTop, bldEdge, blockedAt, vecMove, salta(){ S.vy = JUMP; S.grabT = performance.now() + 1100; }, RMP, rmpDi, rmpTick, SK, skSet, skJump, bldFind, bldTop, distOf, gmOff, SLABS, inW: p => inWater(p) });
 if (window.GTV_DBG) Object.assign(GTV_DBG, { ESP, espEntra, espEsci, bits, SOL, LOC });
 if (window.GTV_DBG) Object.assign(GTV_DBG, { RIP, CRO, croLeave, gondZona, GZ, distOf });
 if (window.GTV_DBG) Object.assign(GTV_DBG, { ANI, aniTick, aniSuono });

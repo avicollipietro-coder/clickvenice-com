@@ -9602,6 +9602,10 @@ const REG_DEF = [{ t: "Polizia: limite di velocità in barca", s: "Più ti avvic
     { k: "pol_tempo", n: "Per quanto ti cercano ancora", u: "s", d: 20, min: 5, max: 180, p: 5 },
     { k: "bot_ton", n: "Bottino di una barca, per tonnellata", u: "schei", d: 25, min: 0, max: 500, p: 5 },
     { k: "pol_multa", n: "Multa se ti fermano", u: "schei", d: 50, min: 0, max: 5000, p: 25 }] },
+  { t: "Livelli", s: "Cosa si guadagna salendo di livello nel gioco.", r: [
+    { k: "lv_premio", n: "Schei a ogni livello (per il numero del livello)", u: "schei", d: 100, min: 0, max: 5000, p: 25 },
+    { k: "lv_sconto", n: "Sconto nei cantieri, a ogni livello (massimo 30%)", u: "%", d: 1, min: 0, max: 10, p: 1 },
+    { k: "lv_sblocca", n: "Livello che sblocca Saetta e Maestrale", u: "", d: 6, min: 1, max: 25, p: 1 }] },
   { t: "Cibo del supermercato", s: "Quanta velocità in più dà il cibo finché dura l'effetto.", r: [
     { k: "cibo_corsa", n: "Corsa più veloce", u: "%", d: 30, min: 0, max: 100, p: 5 },
     { k: "cibo_skate", n: "Skateboard più veloce", u: "%", d: 30, min: 0, max: 100, p: 5 },
@@ -14454,7 +14458,7 @@ function gtvStart(){
     try{ setFollow(false); }catch(e){}
     try{ if (watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }catch(e){}
     window.CV_GTV = { map };
-    import("./gtvenice.js?v=297").catch(() => toast("Non riesco a caricare The Venice Game: controlla la connessione"));
+    import("./gtvenice.js?v=299").catch(() => toast("Non riesco a caricare The Venice Game: controlla la connessione"));
   }, 250);
 }
 

@@ -1,3 +1,14 @@
+## Livelli a obiettivi (17.5; `LV`, `lvFatto`, `lvVecchi`, `lvDice`, `lvOpen` in gtvenice.js; richiesta di Pietro del 02/01/2027; vale al posto di «Livello 2» = barca + motore)
+- Si parte da 1, 24 obiettivi da +1 UNA VOLTA SOLA, massimo livello 25. Elenco in `LV`; fatti in `INV.tr`, `INV.lv` = 1 + quanti.
+- Gradini (richiesta di Pietro), contati come TOTALI: specie pescate 1, 2, 5, 10, 15 (nel gioco ce ne sono 16, `PES.d.sp`), clienti in taxi 1, 5, 10 e banche 1, 5, 20 (`INV.ct`). `lvConta(serie, totale)` / `lvPiu(serie)`; nell'elenco si vede solo il prossimo gradino.
+- Gli altri: skate in testa, salto tra tetti con la rampa, fuga, affondare una barca della polizia (`lvPol`, anche Finanza), rubare una barca col pilota, casa popolare, casa bella, motore, barca (gondola compresa), macchina salvata nell'Autorimessa, tre tesori di una chiesa, collezione del museo, Battle Royale vinta. Le gioiellerie non contano.
+- Premi (numeri scelti da Claude, Strumenti tropss → «Livelli»): `lv_premio` 100 schei × numero del livello, `lv_sconto` 1% a livello nei cantieri (`scu`, massimo 30%, fermo a negozio aperto), dal livello `lv_sblocca` 6 si guida la Saetta (chi l'ha già in garage la tiene; libera in Battle Royale) e si compra il Maestrale (rubarlo si può sempre).
+- Nuovo obiettivo = riga in `LV` + `lvFatto("chiave")` dove succede; icona in `REGOLE` di negozio.js.
+- Fuga: solo seminandoli davvero; teletrasporto od ospedale (`RIC.tele`, salto oltre 120 m) non contano, la multa nemmeno.
+- Chi giocava già: `lvVecchi` riconosce (senza schei) case, barche, motori, macchine, tesori, collezioni e pesci nello zaino; rapine, fughe e furti di prima non risultano da nessuna parte.
+- Elenco: tocco su «LIV» accanto agli schei o Magazzino → «Livello». La Battle Royale usa il livello per la forza degli avversari (`PT.forza`): salendo diventano più forti.
+- Prova: `strumenti/prove/livelli/lv.py <cartella>`. Mai provato su telefoni veri.
+
 ## «Con che barca esci oggi?» minimal con le barche in 3D (17.4; `bbChooser`, `BC3`, `bc3Metti`, `mbFine`, `mbLegno`, `ib3Acqua` in app.js; fondo di app.css; richiesta di Pietro del 02/01/2027)
 - Foglio `light mnS bcSheet`: la barca in uso grande in cima, le altre a coppie. Ogni barca si gira col dito, un tocco la sceglie (`c.mosso` = girata, non scelta). Un disegnatore solo (`IB3`) copia l'immagine in ogni tela; chiudendo il foglio i modelli si buttano, le tele restano in `BC3.tele`. Senza WebGL resta `bbSvg`.
 - `mbFine` = scafo rifinito (interno, doghe, consolle, panche, motore completo) per cofani, toppe, pilotine, motoscafi, open e lavoro che non hanno un modello loro; solo con `MB.fine`, acceso da `ib3Crea`. Gioco, mappa e pagina meBarca usano ancora il generico leggero. È ricavato da misure, colori e parti scelte: non dirlo modello vero del cantiere.

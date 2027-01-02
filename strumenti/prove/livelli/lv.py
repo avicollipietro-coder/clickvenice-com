@@ -1,0 +1,37 @@
+# livelli: partita vecchia, ogni obiettivo una volta sola, fuga vera e teletrasporto, schermata. python3 lv.py <cartella foto>
+import sys,os
+D=sys.argv[1]; os.makedirs(D,exist_ok=True)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../strade/gs.py')).read().replace("os.path.dirname(__file__)","os.path.dirname(os.path.abspath(sys.argv[0]))+'/../strade'").replace("os.path.dirname(os.path.abspath(__file__))","os.path.dirname(os.path.abspath(sys.argv[0]))+'/../strade'").split("FOTO=")[0])
+with sync_playwright() as p:
+    b,g=avvia(p,'gtvenice.html?modo=gtv&dbg=1&animali=0&notte=0')
+    g.wait_for_timeout(5000); g.evaluate('window.GTV_DBG||gtvStart()'); g.wait_for_function("window.GTV_DBG",timeout=120000); g.wait_for_function("!document.querySelector('#load')||getComputedStyle(document.querySelector('#load')).display==='none'||window.GTV_GIOCA",timeout=180000); g.wait_for_timeout(6000); g.evaluate('try{GTV_DBG.croLeave()}catch(e){}'); g.wait_for_timeout(3000)
+    L=lambda: g.evaluate("[GTV_DBG.INV.lv,Object.keys(GTV_DBG.INV.tr).join(),document.querySelector('#lvl').textContent,JSON.parse(localStorage.ln_gtv_inv||'{}').lv]")
+    print('nuova',L())
+    print('sopra #lvl:',g.evaluate("(()=>{const r=document.querySelector('#lvl').getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&(e.id||e.tagName)})()"))
+    g.evaluate("document.querySelector('#lvl').click()"); g.wait_for_timeout(800); g.screenshot(path=D+'/livelli.png',timeout=120000)
+    print('foglio',g.evaluate("[document.querySelector('#shop').style.display,document.querySelectorAll('#shopB .lvR').length,document.querySelector('#shopS').textContent]"))
+    g.evaluate("document.querySelector('#shopX').click()")
+    g.evaluate("GTV_DBG.lvFatto('casa');GTV_DBG.lvFatto('casa')"); g.wait_for_timeout(2200); print('doppia',L(),'scritta',g.evaluate("document.querySelector('#hint').textContent"))
+    F="""tele=>{const D=GTV_DBG,R=D.RIC,S=D.S;S.boat=null;S.lat=45.43905;S.lng=12.33505;if(S.cam){S.cam.lat=S.lat;S.cam.lng=S.lng}R.on=false;R.cops=[];let t=performance.now(),n=0;D.ricStart();const on=R.on,c=R.cops.length;
+      for(const C of R.cops)C.lat+=.02; try{D.ricTick(.1,t);if(tele){S.lat+=.003;D.ricTick(.1,t+=100)}for(;n<900&&R.on;n++){for(const C of R.cops){C.lat=S.lat+.02;C.sceso=false}D.ricTick(.1,t+=100)}}catch(e){return e.stack.slice(0,300)}return ['partita',on,c,'finita dopo s',n/10,'livello preso',!!D.INV.tr.fuga]}"""
+    g.evaluate("S0=[45.43905,12.33505];GTV_DBG.S.lat=S0[0];GTV_DBG.S.lng=S0[1];if(GTV_DBG.S.cam){GTV_DBG.S.cam.lat=S0[0];GTV_DBG.S.cam.lng=S0[1]}"); g.wait_for_timeout(15000)
+    print('fuga col teletrasporto',g.evaluate(F,True)); print('fuga vera',g.evaluate(F,False)); print(L())
+    print('skate',g.evaluate("""()=>{const D=GTV_DBG,S=D.S,n=D.NPC.peds.find(n=>n.root);if(!n)return 'nessuno';n.placed=n.alive=true;n.hp=100;n.root.visible=true;n.lat=S.lat;n.lng=S.lng;n.y=S.fl||0;const r=[];for(let z=3;z>.4;z-=.1){S.y=z-.1;S.fl=n.y;D.skTesta(n.y+z,.05);if(!n.alive){r.push('morto a',z.toFixed(1));break}}S.y=0;return [r+'',!!D.INV.tr.skate]}"""))
+    print('furto',g.evaluate("()=>{const D=GTV_DBG,B=D.NPC.boats.find(b=>!b.gond&&b.spec);if(!B)return 'nessuna';if(!B.lat){B.lat=D.S.lat;B.lng=D.S.lng;B.h=0}const N=D.npcSteal(B);return [!!N,!!D.INV.tr.ruba]}")); print(L())
+    print('pesca',g.evaluate("""async()=>{const D=GTV_DBG,P=D.PES,S=D.S;D.INV.tr={};P.d.sp=[];P.d.f=[];P.d.canna=1;const r=[];let n=0;const C=()=>Object.keys(D.INV.tr).filter(k=>/pesca/.test(k)).length;let c=0;for(;n<600&&P.d.sp.length<15;n++){P.st=2;P.d.esche=5;D.pesTocca();if(C()!==c){c=C();r.push(P.d.sp.length+' specie → '+c)}}return [r,'pesci '+n]}"""))
+    print('taxi',g.evaluate("""()=>{const D=GTV_DBG,S=D.S,T=D.TAXI,B={name:'Taxi',spec:{name:'Taxi'},lat:S.lat,lng:S.lng,v:0,h:0},o=S.boat,r=[];D.INV.ct={};for(let i=1;i<=10;i++){S.boat=B;T.st='ride';T.cust={lat:S.lat,lng:S.lng};T.dest={lat:S.lat,lng:S.lng,w:{lat:S.lat,lng:S.lng}};T.km=900;const a=S.schei;try{D.taxiTick(.1,performance.now())}catch(e){r.push(e.message)}const k=['taxi1','taxi5','taxi10'].filter(k=>D.INV.tr[k]).length;r.push(i+':'+k+' +'+(S.schei-a))}S.boat=o;return r+''}"""))
+    print('banche',g.evaluate("""()=>{const D=GTV_DBG,r=[];for(let i=1;i<=20;i++){const a=D.INV.lv;D.lvPiu('banca');if(D.INV.lv!==a)r.push(i)}return r+''}"""))
+    print('polizia',g.evaluate("""()=>{const D=GTV_DBG,f=n=>({name:n,spec:{name:n},hp:200,lat:D.S.lat,lng:D.S.lng,m:{userData:{}},dv:{kg:900}});D.boatShot(f('Cofano MT'),false,999);const a=!!D.INV.tr.polbarca;D.boatShot(f('Motoscafo Carabinieri'),false,999);return [a,!!D.INV.tr.polbarca]}"""))
+    print('saetta',g.evaluate("""()=>{const D=GTV_DBG,C={t:4,id:'zz',lat:D.S.lat,lng:D.S.lng,h:0};D.INV.lv=5;D.carEnter(C);const r=[!!D.S.car,document.querySelector('#hint').textContent];return r}"""))
+    R="""lv=>{const D=GTV_DBG;D.INV.lv=lv;D.S.schei=50000;D.shopOpen(D.BIA_SHOP);return [...document.querySelectorAll('#shopB .shBuy')].map(b=>b.textContent.trim()+(b.disabled?' (spento)':''))}"""
+    print('cantiere liv 1',g.evaluate(R,1)); g.wait_for_timeout(500); g.screenshot(path=D+'/cant1.png',timeout=120000); print('liv 11',g.evaluate(R,11)); g.evaluate("document.querySelector('#shopX').click()")
+    print('compra',g.evaluate("""()=>{const D=GTV_DBG;D.INV.tr={};D.INV.lv=11;D.S.schei=50000;D.shopOpen(D.BIA_SHOP);const b=document.querySelector('#shopB .shBuy'),t=b.textContent,a=D.S.schei;const h=D.INV.hulls.length;b.click();return [t,a-D.S.schei,'scafi +'+(D.INV.hulls.length-h),D.INV.lv]}"""))
+    print('salto',g.evaluate("""()=>{const D=GTV_DBG,S=D.S,R={lat:S.lat+.0001,lng:S.lng,gap:4};const t=D.INV.tr;delete t.salto;S.rmpV=1;S.rmpR=R;return 'armato'}"""))
+    print('tetto',g.evaluate("""()=>{const D=GTV_DBG;const n=(D.RMP.list||[]).length;return 'rampe vicine '+n}"""))
+    print('tesori e museo già fatti',g.evaluate("""()=>{const D=GTV_DBG;D.INV.tr={};D.INV.hulls=[];D.INV.engs=[];D.TESP.ges=[1,1,1];D.MUS.p={vetro:1};D.PES.d.sp=undefined;D.PES.d.f=[['a',1],['b',2],['a',3]];const a=D.S.schei;D.lvVecchi();return [Object.keys(D.INV.tr)+'',D.INV.lv,'schei +'+(D.S.schei-a)]}"""))
+    g.evaluate("GTV_DBG.lvOpen()"); g.wait_for_timeout(500); g.screenshot(path=D+'/misto.png',timeout=120000)
+    g.evaluate("document.querySelector('#shopX').click();delete GTV_DBG.TESP.ges;GTV_DBG.MUS.p={};GTV_DBG.PES.d.f=[];GTV_DBG.PES.d.sp=[]")
+    print('vecchia',g.evaluate("""()=>{const D=GTV_DBG,I=D.INV;I.tr={};I.lv=2;I.hulls=[{id:'a',spec:{},kg:1}];I.engs=[{id:'b',on:'h:a'}];D.lvVecchi();const a=[I.lv,Object.keys(I.tr)+''];I.engs.push({id:'c'});D.AFF.own=['z'];D.AFF.d.z={t:'b'};D.lvVecchi();return [a,I.lv,Object.keys(I.tr)+'']}"""))
+    g.evaluate("GTV_DBG.INV.hulls=[];GTV_DBG.INV.engs=[];GTV_DBG.AFF.own=[];GTV_DBG.magOpen()"); g.wait_for_timeout(600); g.screenshot(path=D+'/mag.png',timeout=120000)
+    g.evaluate("document.querySelector('[data-lv]').click()"); g.wait_for_timeout(500); print('da magazzino',g.evaluate("document.querySelector('#shopT').textContent")); g.screenshot(path=D+'/liv2.png',timeout=120000)
+    print('\n'.join(dict.fromkeys(g.E))[:2000]); b.close()
