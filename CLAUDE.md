@@ -1,3 +1,8 @@
+## Pagina d'installazione con la scena di Venezia e una frase sola (17.6; `installa.html`, `installa-maps.webp`, `installa-game.webp`; richiesta di Pietro del 02/01/2027; vale al posto di quanto scritto nella 12.3 sull'aspetto)
+- Scena in alto, icona, nome, una riga, una frase coi segni veri dei tasti dentro (`passi`, `ic`, `fa`) oppure il tasto «Installa». Niente elenchi numerati: non rimetterli. In basso «Continua senza app» (nel gioco «Gioca subito») e «Ho già l'app», che dentro Instagram e simili non si vede.
+- Da Instagram, Facebook…: tasto che apre il browser vero (`fuori`: `intent://` su Android, `x-safari-https://` da iOS 17), con sotto la frase a mano; iOS più vecchi solo la frase. Mai provato su telefoni veri.
+- Scene ritagliate da `gtvenice/menu-aria.webp` (tolto l'elicottero) e `menu-terra.webp`; non sono in SHELL perché chi ha l'app non le vede. venicegame.py cambia testi e immagine e si ferma se un testo non c'è più.
+
 ## Livelli a obiettivi (17.5; `LV`, `lvFatto`, `lvVecchi`, `lvDice`, `lvOpen` in gtvenice.js; richiesta di Pietro del 02/01/2027; vale al posto di «Livello 2» = barca + motore)
 - Si parte da 1, 24 obiettivi da +1 UNA VOLTA SOLA, massimo livello 25. Elenco in `LV`; fatti in `INV.tr`, `INV.lv` = 1 + quanti.
 - Gradini (richiesta di Pietro), contati come TOTALI: specie pescate 1, 2, 5, 10, 15 (nel gioco ce ne sono 16, `PES.d.sp`), clienti in taxi 1, 5, 10 e banche 1, 5, 20 (`INV.ct`). `lvConta(serie, totale)` / `lvPiu(serie)`; nell'elenco si vede solo il prossimo gradino.

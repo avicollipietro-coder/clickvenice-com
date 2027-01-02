@@ -4,7 +4,7 @@
 <script>if(location.protocol==="http:"&&!/^(localhost|127\.|\[)/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f7f9">
+<meta name="theme-color" content="#ffffff">
 <title>Installa clickVenice</title>
 <meta name="description" content="Installa clickVenice sul telefono: navigatore della laguna, mezzi pubblici, meteo e marea di Venezia.">
 <script>/* Beta: su venicemaps.it e sull'indirizzo di prova nome, icone e manifest sono di «VeniceMaps». Si scrivono qui, prima di quelli di clickVenice, che finiscono dentro un commento (il telefono li legge mentre la pagina si carica: cambiarli dopo non basta) */
@@ -20,36 +20,46 @@ if(/^(avicollipietro-coder\.github\.io|(www\.)?venicemaps\.it)$/.test(location.h
 var n=null;try{n=JSON.parse(localStorage.getItem("ln_night"))}catch(e){}var o=(new Date).getHours();if(n==="on"||(n!=="off"&&(o<7||o>17))){document.documentElement.className="n";document.querySelector('meta[name="theme-color"]').content="#081420"}})();</script>
 <style>
 @font-face{font-family:"Exo2V";src:url(exo2.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--b:#f4f7f9;--t:#12304a;--m:#566c80;--l:#dde5eb;--c:#fff;--a:#14808a;--p:#12304a;--q:#fff}
-.n{--b:#081420;--t:#eaf2f7;--m:#93a9bb;--l:#1c3143;--c:#0f2030;--a:#3fc3cb;--p:#3fc3cb;--q:#081420}
+:root{--b:#fff;--t:#12304a;--m:#5b7083;--k:#eef3f6;--a:#14808a;--p:#12304a;--q:#fff;--f:none}
+.n{--b:#081420;--t:#eaf2f7;--m:#93a9bb;--k:#14293c;--a:#3fc3cb;--p:#3fc3cb;--q:#081420;--f:brightness(.5) saturate(.85)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{margin:0;background:var(--b);color:var(--t);font-family:"Exo2V",system-ui,-apple-system,sans-serif}
-main{max-width:380px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(16px + env(safe-area-inset-bottom,0px))}
-header{margin:auto 0 0;text-align:center}
-header img{width:104px;height:104px}
-h1{margin:14px 0 6px;font-size:30px;font-weight:700;line-height:1.1}
-p{margin:0;text-wrap:balance;font-size:16px;line-height:1.45;color:var(--m)}
-#how{margin:28px 0 auto;min-height:176px}
-.go{display:block;width:100%;height:54px;border:0;border-radius:14px;background:var(--p);color:var(--q);font:600 18px/1 "Exo2V",system-ui,sans-serif;cursor:pointer}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+#foto{position:relative;flex:1 1 0;width:100%;min-height:130px;overflow:hidden}
+#foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,40%) 50%;filter:var(--f)}
+#foto::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:38%;background:linear-gradient(to top,var(--b),transparent)}
+section{position:relative;width:100%;max-width:400px;padding:0 28px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
+#ico{display:block;width:92px;height:92px;margin:-62px auto 18px;padding:13px;border-radius:24px;background:#fff;object-fit:contain;box-shadow:0 10px 30px rgba(8,20,32,.2)}
+h1{margin:0;font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+p{margin:0;text-wrap:balance;font-size:17px;line-height:1.45;color:var(--m)}
+h1+p{margin-top:8px}
+#how{min-height:112px;margin:26px 0 18px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.go{display:block;width:100%;height:58px;border:0;border-radius:29px;background:var(--p);color:var(--q);font:600 19px/1 "Exo2V",system-ui,sans-serif;cursor:pointer}
 .go:active{transform:scale(.98)}
-ol{list-style:none;margin:0;padding:0 16px;border:1px solid var(--l);border-radius:14px;background:var(--c);counter-reset:s}
-li{counter-increment:s;display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 0;font-size:16px;font-weight:500;line-height:1.35}
-li+li{border-top:1px solid var(--l)}
-li::before{content:counter(s);flex:none;width:12px;color:var(--a);font-weight:700}
-li span{flex:1} li small{display:block;font-size:13.5px;font-weight:400;color:var(--m)}
-li svg{flex:none;width:23px;height:23px;fill:none;stroke:var(--a);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#how p{text-align:center}
-footer{display:flex;flex-direction:column;align-items:center;padding-top:16px}
-footer button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--a);font:600 16px/1 "Exo2V",system-ui,sans-serif;cursor:pointer}
-footer #gia{color:var(--m);font-size:14px;font-weight:500}
+.fa{font-size:19px;font-weight:500;line-height:2;color:var(--t)}
+.fa b{font-weight:700;white-space:nowrap}
+.fa.pi{font-size:15px;color:var(--m)}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 3px;border-radius:11px;background:var(--k);vertical-align:middle}
+.pi .ic{width:28px;height:28px;border-radius:9px}
+.ic svg{width:62%;height:62%;color:var(--a);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+footer{display:flex;justify-content:center;gap:4px}
+footer button{white-space:nowrap;min-height:44px;padding:0 12px;border:0;background:none;color:var(--m);font:500 15px/1 "Exo2V",system-ui,sans-serif;cursor:pointer}
+footer #sito{color:var(--a);font-weight:600}
 button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media (max-width:359px){section{padding-left:16px;padding-right:16px}.fa{font-size:17px}}
+@media (min-width:700px) and (min-height:900px){section{max-width:520px;padding-bottom:40px}#ico{width:124px;height:124px;margin-top:-84px;padding:18px;border-radius:30px}h1{font-size:44px}p{font-size:21px}.fa{font-size:23px}footer button{font-size:18px}}
+@media (max-height:520px) and (orientation:landscape){main{flex-direction:row}#foto{align-self:stretch;min-height:0}#foto::after{top:0;bottom:0;left:auto;right:-1px;width:30%;height:auto;background:linear-gradient(to left,var(--b),transparent)}section{flex:0 0 52%;max-width:none}#ico{margin-top:10px;width:72px;height:72px;padding:10px;border-radius:19px;margin-bottom:10px}#how{margin:12px 0 6px;min-height:84px}}
 </style>
 </head>
 <body>
 <main>
-  <header><img id="ico" src="logo-mark.webp" alt=""><h1 id="nome">clickVenice</h1><p>Mappe, barca, mezzi e meteo di Venezia. Gratis.</p></header>
-  <div id="how" aria-live="polite"></div>
-  <footer><button id="sito">Continua nel browser</button><button id="gia">Ho già l'app</button></footer>
+  <div id="foto"><img src="installa-maps.webp" alt=""></div>
+  <section>
+    <img id="ico" src="logo-mark.webp" alt=""><h1 id="nome">clickVenice</h1><p>Mappe, barca, mezzi e meteo di Venezia.</p>
+    <div id="how" aria-live="polite"></div>
+    <footer><button id="sito">Continua senza app</button><button id="gia">Ho già l'app</button></footer>
+  </section>
 </main>
 <script>
 /* Invito a installare (12.3). Ci si arriva da soli aprendo il sito dal browser senza l'app (script in cima a index.html) o da /installa.
@@ -61,29 +71,33 @@ const IC = {"share": "<path d=\"M12 3.5v11M8.5 7 12 3.5 15.5 7\"/><path d=\"M7.5
 const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), AND = /Android/i.test(ua);
 const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|Telegram|GSA\/|; wv\)/i.test(ua);
 const br = /CriOS/.test(ua) ? "Chrome" : /FxiOS|Firefox/.test(ua) ? "Firefox" : /SamsungBrowser/.test(ua) ? "Samsung" : /Edg/.test(ua) ? "Edge" : /OPR\/|OPiOS|OPT\/|Opera/.test(ua) ? "Opera" : /DuckDuckGo/.test(ua) ? "DuckDuckGo" : /Chrome/.test(ua) ? "Chrome" : "Safari";
-const li = (ic, t, s) => `<li><span>${t}${s ? `<small>${s}</small>` : ""}</span>${ic ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg>` : ""}</li>`, ol = (...L) => `<ol>${L.join("")}</ol>`;
+/* una frase sola, coi segni veri dei tasti in mezzo alle parole */
+const ic = k => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`, fa = (t, c) => `<p class="fa${c ? " " + c : ""}">${t}</p>`, home = `${ic("plus")}<br><b>Aggiungi alla schermata Home</b>`;
+const iosV = +(ua.match(/OS (\d+)_/) || [])[1] || 0;
+/* dalle app col browser interno (Instagram, Facebook…) non si installa: dove il telefono lo permette un tasto apre il browser vero */
+const fuori = !inApp ? "" : AND ? `intent://${location.host}${location.pathname}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end` : IOS && iosV >= 17 ? `x-safari-${location.href}` : "";
 function passi(){
-  if (inApp) return ol(li("hdots", "Tocca il menu in alto"), li("", `Scegli «Apri nel browser»`, "Da dentro un'altra app non si può installare."));
+  if (inApp){ const t = `Tocca ${ic("hdots")} e poi <b>Apri nel browser</b>`; return fuori ? `<button class="go" id="fuori">Apri ${AND ? "nel browser" : "in Safari"}</button>` + fa("Non si apre? " + t, "pi") : fa(t); }
   if (IOS){
-    if (br === "Safari") return ol(li("share", "Tocca Condividi", "Se non lo vedi, tocca prima i tre puntini accanto all'indirizzo."), li("plus", "Aggiungi alla schermata Home"), li("", "Tocca Aggiungi"));
-    if (br === "Chrome" || br === "Edge") return ol(li("share", "Tocca Condividi", br === "Chrome" ? "In alto, accanto all'indirizzo." : "Nel menu in basso."), li("plus", "Aggiungi alla schermata Home"), li("", "Tocca Aggiungi"));
-    return `<p>Per installarla apri <b>${location.host}</b> con Safari.</p>`;
+    if (br === "Safari" && !/iPad|Macintosh/.test(ua) && +(ua.match(/Version\/(\d+)/) || [])[1] >= 26) return fa(`Tocca ${ic("hdots")} poi ${ic("share")} e scegli ${home}`);
+    if (br === "Safari" || br === "Chrome" || br === "Edge") return fa(`Tocca ${ic("share")} e scegli ${home}`);
+    return fa(`Apri <b>${location.host}</b> con Safari`);
   }
-  if (AND) return br === "Samsung" ? ol(li("burger", "Tocca il menu", "In basso a destra."), li("plus", "Aggiungi pagina a", "Poi «Schermata Home»."), li("", "Tocca Aggiungi"))
-    : ol(li(br === "Edge" ? "hdots" : "dots", "Tocca il menu del browser"), li("inst", br === "Edge" ? "Aggiungi al telefono" : "Installa app", "O «Aggiungi a schermata Home»."), li("", "Conferma"));
-  if (br === "Firefox") return `<p>Dal computer si installa con Chrome o Edge.</p>`;
-  if (br === "Safari") return ol(li("", "Apri il menu File"), li("", "Aggiungi al Dock"), li("", "Conferma con Aggiungi"));
-  return ol(li("inst", "Clicca l'icona nella barra dell'indirizzo", "A destra, accanto alla stellina."), li("", "Clicca Installa"));
+  if (AND) return br === "Samsung" ? fa(`Tocca ${ic("burger")}<br>e scegli ${ic("plus")} <b>Aggiungi pagina a</b>`) : fa(`Tocca ${ic(br === "Edge" ? "hdots" : "dots")}<br>e scegli ${ic("inst")} <b>${br === "Edge" ? "Aggiungi al telefono" : "Installa app"}</b>`);
+  if (br === "Firefox") return fa("Dal computer si installa con Chrome o Edge");
+  if (br === "Safari") return fa("Apri il menu <b>File</b><br>e scegli <b>Aggiungi al Dock</b>");
+  return fa(`Clicca ${ic("inst")}<br>nella barra dell'indirizzo`);
 }
 let ev = null, fatto = false;
 function paint(){
-  if (fatto){ $("#how").innerHTML = `<p>Fatto. Aprila dall'icona ${AND ? "sulla schermata Home" : "tra le tue app"}.</p>`; $("#gia").hidden = true; return; }
-  if (!ev){ $("#how").innerHTML = passi(); return; }
+  if (fatto){ $("#how").innerHTML = `<p class="fa">Fatto. Aprila dall'icona ${AND ? "sulla schermata Home" : "tra le tue app"}.</p>`; $("#gia").hidden = true; return; }
+  if (!ev){ $("#how").innerHTML = passi(); const f = $("#fuori"); if (f) f.onclick = () => { location.href = fuori; }; return; }
   $("#how").innerHTML = `<button class="go">Installa</button>`;
   $("#how .go").onclick = async () => { const e = ev; if (!e) return; ev = null; try{ e.prompt(); await e.userChoice; }catch(x){} if (!fatto) paint(); };
 }
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; try{ localStorage.removeItem("cv_installata"); }catch(x){} paint(); });
 addEventListener("appinstalled", () => { fatto = true; segna("localStorage", "cv_installata"); paint(); });
+if (inApp) $("#gia").hidden = true;
 const avanti = () => location.replace(segna("sessionStorage", "cv_sito") ? "./" : "./?sito=1");
 $("#sito").onclick = avanti; $("#gia").onclick = () => { segna("localStorage", "cv_installata"); avanti(); };
 /* Chrome su Android sa dire se l'app è già installata (related_applications nel manifest) */

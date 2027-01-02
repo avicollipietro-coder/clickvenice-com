@@ -7,7 +7,7 @@ R = pathlib.Path(__file__).resolve().parent.parent; O = pathlib.Path(sys.argv[1]
 assert R not in O.parents and O != R
 import impronte
 assert impronte.controlla(R), "impronte vecchie: lanciare prima strumenti/pagine.py"
-VIA = {".git", ".github", "generavideo", "strumenti", "sql", "supabase", "funzioni", "eventi", "CLAUDE.md", "CNAME", "index.html", "gtvenice.html", "servizi.html", "food.html", "barketplace.html", "battle.html", "myclick.html", "installa.html",
+VIA = {".git", ".github", "generavideo", "strumenti", "sql", "supabase", "funzioni", "eventi", "CLAUDE.md", "CNAME", "index.html", "gtvenice.html", "servizi.html", "food.html", "barketplace.html", "battle.html", "myclick.html", "installa.html", "installa-maps.webp",
   "manutenzione.html", "strumenti-ble.html", "prova-stili-case.html", "giro.js", "riprendi.js", "facciate.webp", "ristorazione.js", "dove.js", "manifest.webmanifest", "beta.webmanifest", "v-192.png", "v-512.png", "v-favicon.png", "v-apple.png", "v-logo.webp", "officina.webmanifest", "gtvenice.webmanifest", "food-logo.png", "food-smoke.png", "food-tab.png",
   "barketplace.png", "barketplace.webp", "officina-192.png", "officina-512.png", "officina-apple.png", "officina-maskable.png", "splash.jpg", "rotte-lavoro.json"}
 O.mkdir(parents=True, exist_ok=True)
@@ -40,7 +40,7 @@ for q in m.get("shortcuts", []): q["url"] = "./?modo=gtv&br=1"
 # pagina per installare il gioco (12.6): installa.html di clickVenice con nome, logo e testo del gioco; la mostra lo script in cima alla pagina
 p = (R / "installa.html").read_text(); p = re.sub(r"<script>/\* Beta: .*?</script>\n?", "", p, flags=re.S)
 for a, b in [("<title>Installa clickVenice", "<title>Installa The Venice Game"), ('content="Installa clickVenice sul telefono: navigatore della laguna, mezzi pubblici, meteo e marea di Venezia."', f'content="{d}"'), ('href="favicon.png?v=2"', 'href="gtvenice-192.png?v=2"'), ('href="apple-touch-icon.png?v=2"', 'href="gtvenice-apple.png?v=2"'),
-  ('app-title" content="clickVenice"', 'app-title" content="Venice Game"'), ('src="logo-mark.webp" alt=""><h1 id="nome">clickVenice', 'src="app-game.webp" alt="" style="object-fit:contain"><h1 id="nome">The Venice Game'), ("Mappe, barca, mezzi e meteo di Venezia. Gratis.", "Gira Venezia in 3D, a piedi e in barca. Gratis. Vale il tuo account di VeniceMaps e clickVenice."),
+  ('app-title" content="clickVenice"', 'app-title" content="Venice Game"'), ('src="logo-mark.webp" alt=""><h1 id="nome">clickVenice', 'src="app-game.webp" alt=""><h1 id="nome">The Venice Game'), ("Mappe, barca, mezzi e meteo di Venezia.", "Gira Venezia in 3D, a piedi e in barca."), ('src="installa-maps.webp"', 'src="installa-game.webp" style="--x:32%"'), ("Continua senza app", "Gioca subito"),
   ('window.CV_NOME || "clickVenice"', '"The Venice Game"')]: p = cambia(p, a, b)
 (O / "installa.html").write_text(p)
 m["related_applications"] = [{"platform": "webapp", "url": f"https://{DOM}/manifest.webmanifest"}]; (O / "manifest.webmanifest").write_text(json.dumps(m, ensure_ascii=False, indent=1))
